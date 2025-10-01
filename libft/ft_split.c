@@ -1,0 +1,77 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ft_split.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/10/01 11:43:10 by cbezenco          #+#    #+#             */
+/*   Updated: 2025/10/01 14:15:58 by cbezenco         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "libft.h"
+
+int		ft_strlen(char *str);
+char	*ft_substr(const char *s, unsigned int start, size_t len);
+
+int	sep_c(const char *s, char c)
+{
+	int	i;
+	int	count;
+
+	i = 0;
+	count = 0;
+	while (s[i])
+	{
+		if (s[i] == c)
+			count++;
+		i++;
+	}
+	return (count);
+}
+
+char	**ft_split(const char *s, char c)
+{
+	char			**arr;
+	char			*ptr;
+	int				i;
+	unsigned int	start;
+	int				arr_i;
+
+	i = 0;
+	start = i;
+	arr_i = 0;
+	arr = (char **)malloc(sizeof(char *) * (sep_c(s, c) + 1));
+	if (!arr)
+		return (NULL);
+	while (i <= ft_strlen((char *)s))
+	{
+		if (s[i] == c || s[i] == '\0')
+		{
+			ptr = ft_substr(s, start, i - start);
+			arr[arr_i] = ptr;
+			start = i + 1;
+			arr_i++;
+		}
+		i++;
+	}
+	arr[arr_i] = NULL;
+	return (arr);
+}
+
+// int	main(void)
+// {
+// 	char	s[] = "P o u l e t";
+// 	char	**arr;
+// 	int		i;
+//
+// 	i = 0;
+// 	arr = ft_split(s, ' ');
+// 	while (arr[i])
+// 	{
+// 		printf("%s\n", arr[i]);
+// 		free(arr[i]);
+// 		i++;
+// 	}
+// }

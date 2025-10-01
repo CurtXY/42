@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 11:34:26 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/09/30 11:45:42 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/01 15:56:40 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 void	*ft_memmove(void *dest, const void *src, size_t n)
 {
 	char	*temp;
-	int		i;
+	size_t		i;
 
 	i = 0;
 	temp = (char *)src;

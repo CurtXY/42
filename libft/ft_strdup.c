@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 10:40:01 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/01 10:55:58 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/02 14:14:07 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@ char	*ft_strdup(const char *s)
 	int		i;
 
 	i = 0;
-	dup = malloc(sizeof(char) * ft_strlen((char *)s));
+	dup = malloc(sizeof(char) * (ft_strlen((char *)s) + 1));
 	if (!dup)
 		return (NULL);
 	while (s[i])

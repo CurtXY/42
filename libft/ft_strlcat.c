@@ -6,31 +6,38 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 12:03:32 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/09/30 13:10:45 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/02 13:49:42 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
+#include "libft.h"
+
+int		ft_strlen(char *str);
 
 size_t	ft_strlcat(char *dst, const char *src, size_t size)
 {
 	size_t	i;
-	size_t	j;
+	size_t	len_d;
+	size_t	len_s;
+	size_t	len_tot;
 
+	if ((!dst || !src) && size == 0)
+		return (0);
 	i = 0;
-	j = 0;
-	while (dst[i] && i < size)
-		i++;
-	if (dst[i] != 0)
-		return (i - 1);
-	while (src[j] && i < size)
+	len_d = ft_strlen((char *)dst);
+	len_s = ft_strlen((char *)src);
+	len_tot = size - len_d - 1;
+	if (size == 0)
+		return (len_s);
+	if (len_d >= size)
+		return (size + len_s);
+	while (src[i] && len_tot--)
 	{
-		dst[i] = src[j];
+		dst[len_d + i] = src[i];
 		i++;
-		j++;
 	}
-	dst[i] = '\0';
-	return (i);
+	dst[len_d + i] = '\0';
+	return (len_d + len_s);
 }
 
 // int	main(void)

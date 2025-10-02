@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 13:22:03 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/09/30 13:48:26 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/02 11:02:40 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,9 @@ char	*ft_strchr(const char *s, int c)
 		}
 		i++;
 	}
-	return (NULL);
+	if (s[i] == c)
+		return ((char *)&s[i]);
+	return ((char *)0);
 }
 
 // int	main(void)

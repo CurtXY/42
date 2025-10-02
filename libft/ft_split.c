@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 11:43:10 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/01 14:15:58 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/02 16:12:41 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ int	sep_c(const char *s, char c)
 	count = 0;
 	while (s[i])
 	{
-		if (s[i] == c)
+		if (s[i] == c && s[i + 1] != c)
 			count++;
 		i++;
 	}
@@ -40,19 +40,21 @@ char	**ft_split(const char *s, char c)
 	int				arr_i;
 
 	i = 0;
-	start = i;
 	arr_i = 0;
+	if (!s)
+		return (0);
 	arr = (char **)malloc(sizeof(char *) * (sep_c(s, c) + 1));
 	if (!arr)
 		return (NULL);
 	while (i <= ft_strlen((char *)s))
 	{
-		if (s[i] == c || s[i] == '\0')
+		if (s[i] != c || s[i] == '\0')
 		{
+			start = i;
+			while ((s[i] != c && s[i] != '\0'))
+				i++;
 			ptr = ft_substr(s, start, i - start);
-			arr[arr_i] = ptr;
-			start = i + 1;
-			arr_i++;
+			arr[arr_i++] = ptr;
 		}
 		i++;
 	}
@@ -62,12 +64,12 @@ char	**ft_split(const char *s, char c)
 
 // int	main(void)
 // {
-// 	char	s[] = "P o u l e t";
+// 	char *string = "split  ||this|for|me|||||!|";
 // 	char	**arr;
 // 	int		i;
-//
+
 // 	i = 0;
-// 	arr = ft_split(s, ' ');
+// 	arr = ft_split(string, '|');
 // 	while (arr[i])
 // 	{
 // 		printf("%s\n", arr[i]);

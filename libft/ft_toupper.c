@@ -6,12 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 13:11:11 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/09/30 13:19:21 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/03 10:59:41 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
-#include <ctype.h>
+#include "libft.h"
 
 int	ft_toupper(int c)
 {

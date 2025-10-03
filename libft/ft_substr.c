@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 10:56:12 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/02 14:35:48 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/03 13:39:45 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,11 +24,11 @@ char	*ft_substr(const char *s, unsigned int start, size_t len)
 	i = 0;
 	if (!s)
 		return (0);
+	if ((int)start >= ft_strlen((char *)s))
+		return (ft_calloc(1, 1));
 	str = malloc((sizeof(char)) * (len + 1));
 	if (!str)
 		return (NULL);
-	if ((int)start >= ft_strlen((char *)s))
-		return (ft_calloc(1, 1));
 	while (i < len)
 	{
 		str[i] = s[start];

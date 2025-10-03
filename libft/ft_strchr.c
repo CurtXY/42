@@ -6,12 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 13:22:03 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/02 11:02:40 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/03 12:01:17 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <string.h>
-#include <stdio.h>
+#include "libft.h"
 
 char	*ft_strchr(const char *s, int c)
 {
@@ -19,6 +18,8 @@ char	*ft_strchr(const char *s, int c)
 	char	*ptr;
 
 	i = 0;
+	if (!ft_isascii(c))
+		return ((char *)0);
 	while (s[i])
 	{
 		if (s[i] == c)

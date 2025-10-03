@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 15:30:26 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/01 16:09:38 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/03 09:57:15 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,8 @@ char	*ft_strmapi(const char *s, char (*f) (unsigned int, char))
 	unsigned int	i;
 
 	i = 0;
+	if (!s)
+		return (0);
 	res = malloc(sizeof(char) * (ft_strlen((char *)s) + 1));
 	if (!res)
 		return (NULL);
@@ -38,13 +40,13 @@ char	*ft_strmapi(const char *s, char (*f) (unsigned int, char))
 // 		return (' ');
 // 	return (c);
 // }
-//
+
 // int	main(void)
 // {
 // 	char	s[] = "Poulet";
 // 	char	(*f)(unsigned int, char) = &plus_un;
 // 	char	*prout;
-//
+
 // 	prout = ft_strmapi(s, f);
 // 	printf("%s\n", prout);
 // 	free(prout);

@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 11:43:10 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/02 16:12:41 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/03 13:24:27 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,9 +31,8 @@ int	sep_c(const char *s, char c)
 	return (count);
 }
 
-char	**ft_split(const char *s, char c)
+void	create_arr(char **arr, const char *s, char c)
 {
-	char			**arr;
 	char			*ptr;
 	int				i;
 	unsigned int	start;
@@ -41,17 +40,12 @@ char	**ft_split(const char *s, char c)
 
 	i = 0;
 	arr_i = 0;
-	if (!s)
-		return (0);
-	arr = (char **)malloc(sizeof(char *) * (sep_c(s, c) + 1));
-	if (!arr)
-		return (NULL);
-	while (i <= ft_strlen((char *)s))
+	while (i < ft_strlen((char *)s))
 	{
-		if (s[i] != c || s[i] == '\0')
+		if (s[i] != c)
 		{
 			start = i;
-			while ((s[i] != c && s[i] != '\0'))
+			while ((s[i] != c && i < ft_strlen((char *)s)))
 				i++;
 			ptr = ft_substr(s, start, i - start);
 			arr[arr_i++] = ptr;
@@ -59,20 +53,33 @@ char	**ft_split(const char *s, char c)
 		i++;
 	}
 	arr[arr_i] = NULL;
+}
+
+char	**ft_split(const char *s, char c)
+{
+	char			**arr;
+
+	if (!s)
+		return (0);
+	arr = (char **)malloc(sizeof(char *) * (sep_c(s, c) + 1));
+	if (!arr)
+		return (NULL);
+	create_arr(arr, s, c);
 	return (arr);
 }
 
 // int	main(void)
 // {
-// 	char *string = "split  ||this|for|me|||||!|";
+// 	char *string = "      split       this for   me  !       ";
 // 	char	**arr;
 // 	int		i;
 
 // 	i = 0;
-// 	arr = ft_split(string, '|');
+// 	arr = ft_split(string, ' ');
 // 	while (arr[i])
 // 	{
-// 		printf("%s\n", arr[i]);
+// 		printf("%s", arr[i]);
+// 		printf("|\n");
 // 		free(arr[i]);
 // 		i++;
 // 	}

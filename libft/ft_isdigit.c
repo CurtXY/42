@@ -6,11 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/29 17:18:39 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/09/29 17:29:04 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/03 10:46:11 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
+#include "libft.h"
 
 int	ft_isdigit(int c)
 {

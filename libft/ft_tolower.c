@@ -6,12 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 13:19:44 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/09/30 13:21:39 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/03 10:59:51 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
-#include <ctype.h>
+#include "libft.h"
 
 int	ft_tolower(int c)
 {

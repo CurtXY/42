@@ -6,13 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/02 09:57:52 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/02 10:03:30 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 10:54:43 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
-
-void	ft_putchar_fd(char c, int fd);
 
 void	ft_putnbr_fd(int n, int fd)
 {

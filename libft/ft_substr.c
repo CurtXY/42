@@ -6,15 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 10:56:12 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/03 13:39:45 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 10:58:41 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
-
-int		ft_strlen(char *str);
-void	ft_bzero(void *s, size_t n);
-void	*ft_calloc(size_t nmemb, size_t size);
 
 char	*ft_substr(const char *s, unsigned int start, size_t len)
 {
@@ -24,12 +20,15 @@ char	*ft_substr(const char *s, unsigned int start, size_t len)
 	i = 0;
 	if (!s)
 		return (0);
-	if ((int)start >= ft_strlen((char *)s))
+	if (start >= (size_t)ft_strlen(s))
 		return (ft_calloc(1, 1));
-	str = malloc((sizeof(char)) * (len + 1));
+	if (len > (size_t)ft_strlen(s) - start)
+		str = malloc(sizeof(char) * ((size_t)ft_strlen(s) - start + 1));
+	else
+		str = malloc((sizeof(char)) * (len + 1));
 	if (!str)
 		return (NULL);
-	while (i < len)
+	while (i < len && s[start])
 	{
 		str[i] = s[start];
 		i++;

@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 13:22:03 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/03 12:01:17 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 13:14:40 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,18 +18,16 @@ char	*ft_strchr(const char *s, int c)
 	char	*ptr;
 
 	i = 0;
-	if (!ft_isascii(c))
-		return ((char *)0);
 	while (s[i])
 	{
-		if (s[i] == c)
+		if (s[i] == ((char)c))
 		{
 			ptr = (char *)&s[i];
 			return (ptr);
 		}
 		i++;
 	}
-	if (s[i] == c)
+	if (s[i] == ((char)c))
 		return ((char *)&s[i]);
 	return ((char *)0);
 }

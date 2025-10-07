@@ -6,11 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 11:34:26 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/02 11:23:50 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 10:54:15 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
+#include "libft.h"
 
 void	*ft_memmove(void *dest, const void *src, size_t n)
 {

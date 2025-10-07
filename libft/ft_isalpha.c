@@ -6,11 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/29 17:03:54 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/09/29 17:17:12 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 10:52:17 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
+#include "libft.h"
 
 int	ft_isalpha(int c)
 {

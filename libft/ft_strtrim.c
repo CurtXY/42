@@ -6,27 +6,24 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 11:20:43 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/02 15:10:25 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 10:59:08 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-int		ft_strlen(char *str);
-char	*ft_strchr(const char *s, int c);
-
 char	*ft_strtrim(const char *s1, const char *set)
 {
 	char	*cpy;
 	int		cpy_i;
-	int		i;
-	int		j;
+	size_t	i;
+	size_t	j;
 
 	i = 0;
 	cpy_i = 0;
 	if (!s1 || !set)
 		return (0);
-	j = ft_strlen((char *)s1);
+	j = ft_strlen(s1);
 	while (s1[i] && ft_strchr(set, s1[i]))
 		i++;
 	if (s1[i] == '\0')

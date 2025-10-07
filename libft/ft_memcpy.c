@@ -6,11 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 11:27:08 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/02 10:16:21 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 10:54:04 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
+#include "libft.h"
 
 void	*ft_memcpy(void *dest, const void *src, size_t n)
 {

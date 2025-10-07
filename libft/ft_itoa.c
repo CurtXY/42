@@ -6,13 +6,13 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 14:16:43 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/01 16:02:09 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 10:52:45 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-int	div_10(long n)
+int static	div_10(long n)
 {
 	int	c;
 
@@ -29,7 +29,7 @@ int	div_10(long n)
 	return (c);
 }
 
-void	help(char *str, int n, int *i)
+void static	help(char *str, int n, int *i)
 {
 	long	nbr;
 

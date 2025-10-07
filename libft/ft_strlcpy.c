@@ -6,13 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 11:49:09 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/02 12:47:10 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 10:56:48 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
-
-int		ft_strlen(char *str);
 
 size_t	ft_strlcpy(char	*dst, const char *src, size_t size)
 {
@@ -28,7 +26,7 @@ size_t	ft_strlcpy(char	*dst, const char *src, size_t size)
 		}
 		dst[i] = '\0';
 	}
-	return (ft_strlen((char *)src));
+	return (ft_strlen(src));
 }
 
 // int	main(void)

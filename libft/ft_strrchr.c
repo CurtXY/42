@@ -6,29 +6,21 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 13:49:02 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/03 12:48:54 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 13:14:50 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-int	ft_strlen(char *str);
-
 char	*ft_strrchr(const char *s, int c)
 {
-	int		i;
-	char	*ptr;
+	int	i;
 
-	if (!ft_isascii(c))
-		return ((char *)0);
-	i = ft_strlen((char *)s);
+	i = (int)ft_strlen(s);
 	while (i >= 0)
 	{
-		if (s[i] == c)
-		{
-			ptr = (char *)&s[i];
-			return (ptr);
-		}
+		if (s[i] == (char)c)
+			return ((char *)&s[i]);
 		i--;
 	}
 	return (NULL);

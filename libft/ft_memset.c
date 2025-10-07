@@ -6,12 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 09:49:22 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/01 15:56:23 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 10:54:24 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <string.h>
-#include <stdio.h>
+#include "libft.h"
 
 void	*ft_memset(void *s, int c, size_t n)
 {

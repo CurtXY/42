@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 15:44:09 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/03 17:35:32 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/06 10:31:20 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,17 +27,17 @@ char	*ft_strnstr(const char *big, const char *little, size_t len)
 		return (((char *)big));
 	if (big == little)
 		return ((char *)big);
-	while (big[i] && i <= len)
+	while (big[i] && i < len)
 	{
 		j = 0;
-		while ((little[j] == big[i]) && i <= len)
+		while ((little[j] && big[i]) && (little[j] == big[i]) && i < len)
 		{
 			j++;
 			i++;
 		}
-		if (little[j] == '\0' && !(i > len))
+		if (little[j] == '\0')
 			return (((char *)big) + (i - j));
-		i++;
+		i = i - j + 1;
 	}
 	return (NULL);
 }
@@ -46,9 +46,9 @@ char	*ft_strnstr(const char *big, const char *little, size_t len)
 // int	main(void)
 // {
 // 	char haystack[30] = "aaabcabcd";
-// 	char needle[10] = "aabc";
-// 	char * empty = (char*)"";
+// 	char needle[10] = "aaabc";
+// 	//char * empty = (char*)"";
 
-// 	printf("ft version: %s\n", ft_strnstr(haystack, needle, -1));
-// 	printf("classic version: %s\n", strnstr(haystack, needle, -1));
+// 	printf("ft version: %s\n", ft_strnstr(haystack, needle, 5));
+// 	printf("classic version: %s\n", strnstr(haystack, needle, 5));
 // }

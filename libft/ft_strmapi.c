@@ -6,13 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 15:30:26 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/03 09:57:15 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 10:57:04 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
-
-int		ft_strlen(char *str);
 
 char	*ft_strmapi(const char *s, char (*f) (unsigned int, char))
 {
@@ -22,7 +20,7 @@ char	*ft_strmapi(const char *s, char (*f) (unsigned int, char))
 	i = 0;
 	if (!s)
 		return (0);
-	res = malloc(sizeof(char) * (ft_strlen((char *)s) + 1));
+	res = malloc(sizeof(char) * (ft_strlen(s) + 1));
 	if (!res)
 		return (NULL);
 	while (s[i])

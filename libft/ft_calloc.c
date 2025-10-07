@@ -6,13 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 10:03:08 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/03 14:04:14 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:02:03 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
-
-void	ft_bzero(void *s, size_t n);
 
 void	*ft_calloc(size_t nmemb, size_t size)
 {
@@ -20,7 +18,7 @@ void	*ft_calloc(size_t nmemb, size_t size)
 
 	if (nmemb == 0 || size == 0)
 	{
-		ptr = malloc(sizeof(char));
+		ptr = malloc(1);
 		if (!ptr)
 			return (NULL);
 		return (ptr);

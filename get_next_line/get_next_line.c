@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/12 10:18:27 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/12 15:43:58 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/14 14:42:25 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,32 +14,24 @@
 
 char	*get_next_line(int fd)
 {
-	char			*line_read;
-	ssize_t			numread;
-	ssize_t			total_read;
-	char			c;
+	char		*line_read;
+	int			buf;
+	static char	*line_str;
+	char		*line_returned;
 
-	total_read = 0;
-	line_read = malloc(BUFFER_SIZE + 1);
-	while (total_read < BUFFER_SIZE + 1)
+	buf = BUFFER_SIZE;
+	if (!line_str)
+		line_str = "";
+	line_read = malloc(buf + 1);
+	if (!line_read)
+		return (NULL);
+	if (read(fd, 0, 0) < 0)
 	{
-		numread = read(fd, &c, 1);
-		if (numread == -1)
-		{
-			free(line_read);
-			return (NULL);
-		}
-		else if (numread == 0)
-			return ("cest fini\n");
-		line_read[total_read] = c;
-		if (c == '\n')
-		{
-			line_read[total_read + 1] = '\0';
-			break ;
-		}
-		total_read++;
+		free(line_read);
+		return (NULL);
 	}
-	return (line_read);
+	line_returned = read_line(fd, line_read, buf, line_str);
+	return (line_returned);
 }
 
 int	main(void)
@@ -47,14 +39,13 @@ int	main(void)
 	int		fd;
 	char	*line;
 
-	fd = open("file", O_RDONLY);
+	fd = open("1char.txt", O_RDONLY);
 	if (fd == -1)
 		return (0);
 	line = get_next_line(fd);
-	printf("%s", line);
+	printf("%s\n", line);
 	line = get_next_line(fd);
-	printf("%s", line);
-	line = get_next_line(fd);
-	printf("%s", line);
+	printf("%s\n", line);
 	close(fd);
+	free(line);
 }

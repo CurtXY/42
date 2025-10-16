@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/12 10:18:27 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/15 14:34:17 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/16 16:02:53 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,8 +49,6 @@ static char	*setup_line(char *line_returned)
 	i = 0;
 	while (line_returned[i] != '\n' && line_returned[i] != '\0')
 		i++;
-	if (line_returned[i] == 0 && line_returned[1] == 0)
-		return (NULL);
 	line_str = ft_substr(line_returned, i + 1, ft_strlen(line_returned) - i);
 	if (*line_str == '\0')
 	{

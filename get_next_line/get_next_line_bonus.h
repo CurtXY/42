@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/15 14:16:15 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/15 14:52:56 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/16 09:06:12 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,11 +20,11 @@
 # include <unistd.h>
 # include <stdlib.h>
 
-static struct s_fd
+typedef struct s_fd
 {
-	int					fd;
-	char				*line_str;
-	static struct s_fd	*next;
+	int			fd;
+	char		*line_str;
+	struct s_fd	*next;
 }	t_fd;
 char		*get_next_line(int fd);
 char		*read_line(int fd, char *line_read, char *line_str);

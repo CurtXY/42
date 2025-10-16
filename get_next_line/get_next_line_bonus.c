@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/15 14:14:30 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/15 15:11:54 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/16 16:12:27 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,8 +49,6 @@ static char	*setup_line(char *line_returned)
 	i = 0;
 	while (line_returned[i] != '\n' && line_returned[i] != '\0')
 		i++;
-	if (line_returned[i] == 0 && line_returned[1] == 0)
-		return (NULL);
 	line_str = ft_substr(line_returned, i + 1, ft_strlen(line_returned) - i);
 	if (*line_str == '\0')
 	{
@@ -61,21 +59,45 @@ static char	*setup_line(char *line_returned)
 	return (line_str);
 }
 
-void	new_fd(t_fd chain, int fd)
+t_fd	*new_fd(int fd)
 {
+	t_fd	*chain;
+
 	chain = malloc(sizeof(t_fd));
 	if (!chain)
-		return ;
+		return (NULL);
 	chain->fd = fd;
 	chain->line_str = NULL;
 	chain->next = NULL;
+	return (chain);
+}
+
+t_fd	*manage_chain(t_fd *chain, int fd)
+{
+	t_fd	*temp;
+	t_fd	*new;
+
+	temp = chain;
+	while (temp->fd != fd)
+	{
+		if (temp->next)
+			temp = temp->next;
+		else
+		{
+			new = new_fd(fd);
+			temp->next = new;
+			return (new);
+		}
+	}
+	return (temp);
 }
 
 char	*get_next_line(int fd)
 {
 	char		*line_read;
-	t_fd		*chain;
+	static t_fd	*chain;
 	char		*line_returned;
+	t_fd		*temp;
 
 	line_read = malloc(BUFFER_SIZE + 1);
 	if (!line_read)
@@ -83,19 +105,20 @@ char	*get_next_line(int fd)
 	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
 	{
 		free(line_read);
-		free(line_str);
-		line_str = NULL;
-		line_read = NULL;
 		return (NULL);
 	}
-	if (!chain)
-		new_fd(chain, fd);
-	line_returned = read_line(fd, line_read, chain->line_str);
+	if (chain == NULL)
+		chain = new_fd(fd);
+	temp = manage_chain(chain, fd);
+	line_returned = read_line(fd, line_read, temp->line_str);
 	free(line_read);
-	line_read = NULL;
 	if (!line_returned)
+	{
+		free(temp);
+		chain = NULL;
 		return (NULL);
-	line_str = setup_line(line_returned);
+	}
+	temp->line_str = setup_line(line_returned);
 	return (line_returned);
 }
 

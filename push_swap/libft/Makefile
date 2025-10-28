@@ -58,7 +58,7 @@ BOBJS			= $(BSRCS:%.c=%.o)
 all : $(NAME)
 
 $(NAME) : $(OBJS)
-	$(AR) $(ARFLAGS) $(NAME) $(OBJS)
+	$(AR) $(ARFLAGS) $(NAME) $(OBJS) libft.h
 
 %.o : %.c
 	$(CC) $(CFLAGS) -c $< -o $@

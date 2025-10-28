@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 09:49:22 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 10:54:24 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:58:34 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,13 +24,3 @@ void	*ft_memset(void *s, int c, size_t n)
 	}
 	return (s);
 }
-
-// int	main(void)
-// {
-// 	char	string[255];
-
-// 	ft_memset(&string, '*', 25);
-// 	string[15] = '1';
-// 	printf("%s\n", string);
-// 	return (0);
-// }

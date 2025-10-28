@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 13:22:03 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 13:14:40 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:50:42 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,13 +31,3 @@ char	*ft_strchr(const char *s, int c)
 		return ((char *)&s[i]);
 	return ((char *)0);
 }
-
-// int	main(void)
-// {
-// 	char	str[] = "Salut";
-//
-// 	printf(" ft version: %s\n", ft_strchr(str, 'l'));
-// 	printf(" classic version: %s\n", strchr(str, 'l'));
-// 	printf(" ft version: %s\n", ft_strchr(str, 'B'));
-// 	printf(" classic version: %s\n", strchr(str, 'B'));
-// }

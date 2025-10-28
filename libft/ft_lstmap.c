@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/06 14:33:38 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 13:55:33 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:59:07 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,30 +33,3 @@ t_list	*ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *))
 	}
 	return (first);
 }
-
-// void	*map(void	*ok)
-// {
-// 	ok = "OK !";
-// 	return (ok);
-// }
-
-// void	del(void	*bruh)
-// {
-// 	bruh = bruh;
-// }
-
-// int	main(void)
-// {
-// 	t_list	*l = ft_lstnew(ft_strdup("1 2 3"));
-// 	t_list	*ret;
-
-// 	l->next = ft_lstnew(ft_strdup("ss"));
-// 	l->next->next = ft_lstnew(ft_strdup("-_-"));
-// 	ret = ft_lstmap(l, &map, del);
-// 	printf("%s\n", (char *)(ret->content));
-// 	printf("%s\n", (char *)(ret->next->content));
-// 	printf("%s\n", (char *)(ret->next->next->content));
-// 	printf("%s\n", (char *)(l->content));
-// 	printf("%s\n", (char *)(l->next->content));
-// 	printf("%s\n", (char *)(l->next->next->content));
-// }

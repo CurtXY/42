@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/12 10:41:21 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/15 11:37:47 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/21 13:10:56 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@
 # include <stdlib.h>
 
 char		*get_next_line(int fd);
-char		*read_line(int fd, char *line_read, char *line_str);
+char		*read_line(int fd, char *line_read, char **line_str);
 size_t		ft_strlen(const char *str);
 char		*ft_strjoin(const char *s1, const char *s2);
 char		*ft_substr(const char *s, unsigned int start, size_t len);

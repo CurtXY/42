@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 12:03:32 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 10:56:27 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:51:02 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,14 +37,3 @@ size_t	ft_strlcat(char *dst, const char *src, size_t size)
 	dst[len_d + i] = '\0';
 	return (len_d + len_s);
 }
-
-// int	main(void)
-// {
-// 	char	dst[] = "copier";
-// 	char	src[] = "coller";
-
-// // 	printf("%zu\n", ft_strlcat(dst, src, 12));
-// // 	printf("%s\n", dst);
-// // 	printf("%zu\n", strlcat(dst, src, 12));
-// // 	printf("%s\n", dst);
-// }

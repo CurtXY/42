@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 09:42:03 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 11:18:15 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:51:13 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,8 +21,3 @@ size_t	ft_strlen(const char *str)
 		i++;
 	return (i);
 }
-
-// int	main(void)
-// {
-// 	printf("longueur de 5 : %d\n", ft_strlen("salut"));
-// }

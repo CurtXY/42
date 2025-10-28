@@ -6,12 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 15:44:09 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/06 10:31:20 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:52:11 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
-#include <bsd/string.h>
 
 char	*ft_strnstr(const char *big, const char *little, size_t len)
 {
@@ -41,14 +40,3 @@ char	*ft_strnstr(const char *big, const char *little, size_t len)
 	}
 	return (NULL);
 }
-
-// //mettre -lbsd lors du test
-// int	main(void)
-// {
-// 	char haystack[30] = "aaabcabcd";
-// 	char needle[10] = "aaabc";
-// 	//char * empty = (char*)"";
-
-// 	printf("ft version: %s\n", ft_strnstr(haystack, needle, 5));
-// 	printf("classic version: %s\n", strnstr(haystack, needle, 5));
-// }

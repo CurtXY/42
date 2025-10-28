@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/29 17:03:54 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 10:52:17 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:47:35 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,11 +19,3 @@ int	ft_isalpha(int c)
 	else
 		return (0);
 }
-
-// void	main(void)
-// {
-// 	if (ft_isalpha('s'))
-// 		printf("isalpha broo\n");
-// 	if (ft_isalpha('0'))
-// 		printf("isalpha broo\n");
-// }

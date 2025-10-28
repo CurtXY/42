@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 11:08:02 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 10:56:05 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:50:55 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,23 +40,3 @@ char	*ft_strjoin(const char *s1, const char *s2)
 	str[i] = '\0';
 	return (str);
 }
-
-// int	main(void)
-// {
-// 	char	s1[] = "lorem ipsum";
-// 	char	s2[] = "dolor sit amet";
-// 	char	*str;
-
-// 	// str = ft_strjoin(s1, s2);
-// 	// printf("%s\n", str);
-// 	// free(str);
-// 	// s1[0] = '\0';
-// 	// str = ft_strjoin(s1, s2);
-// 	// printf("%s\n", str);
-// 	// free(str);
-// 	s2[0] = '\0';
-// 	str = ft_strjoin(s1, s2);
-// 	printf("%s\n", str);
-// 	free(str);
-// 	return (0);
-// }

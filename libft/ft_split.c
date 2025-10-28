@@ -6,13 +6,13 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 11:43:10 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 13:51:54 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:50:37 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-int static	sep_c(const char *s, char c)
+static int	sep_c(const char *s, char c)
 {
 	int	i;
 	int	count;
@@ -35,7 +35,7 @@ int static	sep_c(const char *s, char c)
 	return (count);
 }
 
-void static	create_arr(char **arr, const char *s, char c)
+static void	create_arr(char **arr, const char *s, char c)
 {
 	char			*ptr;
 	size_t			i;
@@ -71,20 +71,3 @@ char	**ft_split(const char *s, char c)
 	create_arr(arr, s, c);
 	return (arr);
 }
-
-// int	main(void)
-// {
-// 	char *string = "chinimala";
-// 	char	**arr;
-// 	int		i;
-
-// 	i = 0;
-// 	arr = ft_split(string, ' ');
-// 	while (arr[i])
-// 	{
-// 		printf("%s", arr[i]);
-// 		printf("|\n");
-// 		free(arr[i]);
-// 		i++;
-// 	}
-// }

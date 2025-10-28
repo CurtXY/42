@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 11:49:09 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 10:56:48 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:51:08 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,12 +28,3 @@ size_t	ft_strlcpy(char	*dst, const char *src, size_t size)
 	}
 	return (ft_strlen(src));
 }
-
-// int	main(void)
-// {
-// 	char	dest[] = "oupss";
-// 	char	src[] = "copy";
-
-// 	printf("%zu\n", ft_strlcpy(dest, src, 4));
-// 	printf("%s\n", dest);
-// }

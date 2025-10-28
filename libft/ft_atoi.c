@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 16:30:08 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/02 14:12:36 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:46:59 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,11 +37,3 @@ int	ft_atoi(const char *nptr)
 	}
 	return (res * temp);
 }
-
-// int	main(void)
-// {
-// 	char	str[] =  "    -42";
-//
-// 	printf("ft version: %d\n", ft_atoi(str));
-// 	printf("classic version: %d\n", atoi(str));
-// }

@@ -6,13 +6,13 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 14:16:43 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 10:52:45 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:48:44 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-int static	div_10(long n)
+static int	div_10(long n)
 {
 	int	c;
 
@@ -29,7 +29,7 @@ int static	div_10(long n)
 	return (c);
 }
 
-void static	help(char *str, int n, int *i)
+static void	help(char *str, int n, int *i)
 {
 	long	nbr;
 
@@ -68,12 +68,3 @@ char	*ft_itoa(int n)
 	str[i] = '\0';
 	return (str);
 }
-
-// int	main(void)
-// {
-// 	char	*s;
-
-// 	s = ft_itoa(-2147463648);
-// 	printf("%s\n", s);
-// 	free(s);
-// }

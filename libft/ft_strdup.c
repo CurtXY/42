@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 10:40:01 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 11:04:01 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:50:47 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,17 +29,3 @@ char	*ft_strdup(const char *s)
 	dup[i] = '\0';
 	return (dup);
 }
-
-// int main(void)
-// {
-// 	char	str[] = "Salut";
-// 	char	*ft;
-// 	char	*classic;
-//
-// 	ft = ft_strdup(str);
-// 	classic = strdup(str);
-// 	printf("ft version: %s\n", ft);
-// 	printf("classic version: %s\n", classic);
-// 	free(ft);
-// 	free(classic);
-// }

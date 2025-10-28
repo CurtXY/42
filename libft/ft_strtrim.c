@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/01 11:20:43 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 10:59:08 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:53:44 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,14 +38,3 @@ char	*ft_strtrim(const char *s1, const char *set)
 	cpy[cpy_i] = '\0';
 	return (cpy);
 }
-
-// int	main(void)
-// {
-// 	char	s1[] = "abcdPoualetfgh";
-// 	char	set[] = "abcdfgh";
-// 	char	*cpy;
-//
-// 	cpy = ft_strtrim(s1, set);
-// 	printf("%s\n", cpy);
-// 	free(cpy);
-// }

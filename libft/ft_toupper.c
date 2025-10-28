@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 13:11:11 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/03 10:59:41 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:54:02 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,11 +18,3 @@ int	ft_toupper(int c)
 		return (c - 32);
 	return (c);
 }
-
-// int	main(void)
-// {
-// 	// printf("ft version : %d\n", ft_toupper('a'));
-// 	// printf("classic version : %d\n", toupper('a'));
-// 	printf("ft version : %d\n", ft_toupper('<'));
-// 	printf("classic version : %d\n", toupper('<'));
-// }

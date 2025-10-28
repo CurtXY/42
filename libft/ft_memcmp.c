@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 15:28:17 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/09/30 15:43:37 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:49:40 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,12 +31,3 @@ int	ft_memcmp(const void *s1, const void *s2, size_t n)
 	}
 	return (0);
 }
-
-// int	main(void)
-// {
-// 	char	s1[] = "Ouais";
-// 	char	s2[] = "Salut";
-
-// 	printf("ft version: %d\n", ft_memcmp(s1, s2, 5));
-// 	printf("classic version: %d\n", memcmp(s1, s2, 5));
-// }

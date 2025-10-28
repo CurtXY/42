@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 09:13:03 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 10:52:03 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:47:30 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,15 +20,3 @@ int	ft_isalnum(int c)
 	else
 		return (0);
 }
-
-// int	main(void)
-// {
-// 	if (ft_isalnum('m'))
-// 		printf("cest bon\n");
-// 	if (ft_isalnum('5'))
-// 		printf("cest bon\n");
-// 	if (ft_isalnum(':'))
-// 		printf("cest bon\n");
-// 	else
-// 		printf("cest pas bon\n");
-// }

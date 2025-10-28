@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 11:27:08 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 10:54:04 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/07 14:49:46 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,13 +26,3 @@ void	*ft_memcpy(void *dest, const void *src, size_t n)
 	}
 	return (dest);
 }
-
-// int	main(void)
-// {
-// 	char	*src;
-// 	char	dest[15];
-
-// 	src = "Salut";
-// 	ft_memcpy(dest, src, 5);
-// 	printf("%s\n", dest);
-// }

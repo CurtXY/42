@@ -1,6 +1,6 @@
 NAME			= push_swap
 CC				= cc
-CFLAGS			= -Wall -Wextra -Werror
+CFLAGS			= -Wall -Wextra -Werror -g
 RM				= rm -f
 
 SRCS			=	main.c operations.c operations_2.c operations_3.c

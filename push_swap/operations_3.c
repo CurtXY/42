@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/28 13:57:48 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/28 14:00:16 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/30 14:13:29 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@ void	rev_rotate_a(int *stack_a, int len)
 		i--;
 	}
 	stack_a[i] = temp;
+	ft_putstr_fd("rra\n", 1);
 }
 
 void	rev_rotate_b(int *stack_b, int len)
@@ -40,6 +41,7 @@ void	rev_rotate_b(int *stack_b, int len)
 		i--;
 	}
 	stack_b[i] = temp;
+	ft_putstr_fd("rrb\n", 1);
 }
 
 void	rev_rotate_r(int *stack_a, int *stack_b, int len)

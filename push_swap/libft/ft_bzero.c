@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 10:49:44 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 14:46:55 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/10/30 14:39:50 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ void	ft_bzero(void *s, size_t n)
 	i = 0;
 	while (i < n)
 	{
-		((char *)s)[i] = '\0';
+		((char *)s)[i] = "/0";
 		i++;
 	}
 }

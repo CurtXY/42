@@ -1,21 +1,40 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_isalpha.c                                       :+:      :+:    :+:   */
+/*   so_long.h                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/09/29 17:03:54 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/07 14:47:35 by cbezenco         ###   ########.fr       */
+/*   Created: 2025/11/07 11:29:50 by cbezenco          #+#    #+#             */
+/*   Updated: 2025/11/07 13:16:39 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "libft.h"
+#ifndef SO_LONG_H
+# define SO_LONG_H
+# include <stdio.h>
+# include <stdlib.h>
+# include <unistd.h>
+# include <mlx.h>
+# include <fcntl.h>
 
-int	ft_isalpha(int c)
+typedef struct s_core
 {
-	if ((c >= 'a' && c <= 'z' ) || (c >= 'A' && c <= 'Z'))
-		return (1);
-	else
-		return (0);
-}
+	void	*mlx;
+	void	*win;
+	int		x;
+	int		y;
+}				t_core;
+
+typedef struct s_data
+{
+	void	*img;
+	char	*addr;
+	int		bits_per_pixel;
+	int		line_length;
+	int		endian;
+}				t_data;
+
+char	*read_file(int fd, char *buffer, char *file);
+
+#endif

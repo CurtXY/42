@@ -6,21 +6,27 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/03 11:31:00 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/03 13:23:58 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/05 15:00:03 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-int	check_dup(char **argv)
+int	check_dup(char **argv, int mode)
 {
 	int	i;
 	int	j;
 
-	i = 0;
+	if (mode == 1)
+		i = 0;
+	else
+		i = 1;
 	while (argv[i])
 	{
-		j = 0;
+		if (mode == 1)
+			j = 0;
+		else
+			j = 1;
 		while (argv[j])
 		{
 			if (ft_atoi(argv[i]) == ft_atoi(argv[j]) && i != j)
@@ -32,12 +38,15 @@ int	check_dup(char **argv)
 	return (1);
 }
 
-int	check_argv(char **argv)
+int	check_argv(char **argv, int mode)
 {
 	int	i;
 	int	j;
 
-	i = 1;
+	if (mode == 1)
+		i = 0;
+	else
+		i = 1;
 	while (argv[i])
 	{
 		j = 0;
@@ -61,7 +70,7 @@ int	get_min(int *stack, int zero)
 
 	i = 0;
 	min = stack[0];
-	while (stack[i] != zero && stack[i])
+	while (stack[i] != zero && i < size_stack(stack, zero, 0))
 	{
 		if (min > stack[i])
 			min = stack[i];
@@ -79,7 +88,7 @@ int	max_dist(int *stack, int zero)
 	i = 0;
 	max = stack[0];
 	max_i = 0;
-	while (stack[i] != zero && stack[i])
+	while (stack[i] != zero && i < size_stack(stack, zero, 0))
 	{
 		if (max < stack[i])
 		{
@@ -98,7 +107,7 @@ int	get_max(int *stack, int zero)
 
 	i = 0;
 	max = stack[0];
-	while (stack[i] != zero && stack[i])
+	while (stack[i] != zero && i < size_stack(stack, zero, 0))
 	{
 		if (max < stack[i])
 			max = stack[i];

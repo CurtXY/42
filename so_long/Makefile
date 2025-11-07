@@ -2,7 +2,7 @@ NAME	= so_long
 CC		= cc
 CFLAGS	= -Wall -Werror -Wextra -g
 
-SRCS	= main.c 
+SRCS	= main.c parse_map.c
 
 OBJS	= $(SRCS:%.c=%.o)
 

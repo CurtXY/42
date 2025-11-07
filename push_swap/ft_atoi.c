@@ -6,9 +6,11 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/30 16:30:08 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/03 15:10:41 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/04 10:57:03 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+#include "push_swap.h"
 
 long	ft_atoi(const char *nptr)
 {

@@ -6,17 +6,17 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/28 11:41:04 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/10/30 14:55:30 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/04 15:21:19 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-void	swap_a(int *stack)
+void	swap_a(int *stack, int zero)
 {
 	int	temp;
 
-	if (stack[0] && stack[1])
+	if (stack[0] != zero && stack[1] != zero)
 	{
 		temp = stack[0];
 		stack[0] = stack[1];
@@ -25,11 +25,11 @@ void	swap_a(int *stack)
 	ft_putstr_fd("sa\n", 1);
 }
 
-void	swap_b(int *stack)
+void	swap_b(int *stack, int zero)
 {
 	int	temp;
 
-	if (stack[0] && stack[1])
+	if (stack[0] != zero && stack[1] != zero)
 	{
 		temp = stack[0];
 		stack[0] = stack[1];
@@ -38,10 +38,10 @@ void	swap_b(int *stack)
 	ft_putstr_fd("sb\n", 1);
 }
 
-void	swap_s(int *stack_a, int *stack_b)
+void	swap_s(int *stack_a, int *stack_b, int zero)
 {
-	swap_a(stack_a);
-	swap_b(stack_b);
+	swap_a(stack_a, zero);
+	swap_b(stack_b, zero);
 }
 
 void	push_a(int *stack_a, int *stack_b, int len, int zero)
@@ -50,7 +50,7 @@ void	push_a(int *stack_a, int *stack_b, int len, int zero)
 	int	temp;
 	int	temp2;
 
-	if (stack_b[0])
+	if (stack_b[0] != zero)
 	{
 		i = 1;
 		temp = stack_a[0];
@@ -79,7 +79,7 @@ void	push_b(int *stack_a, int *stack_b, int len, int zero)
 	int	temp;
 	int	temp2;
 
-	if (stack_a[0])
+	if (stack_a[0] != zero)
 	{
 		i = 1;
 		temp = stack_b[0];

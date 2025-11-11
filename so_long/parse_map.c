@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/07 11:29:05 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/07 13:24:30 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/11 14:24:47 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,10 +39,116 @@ char	*read_file(int fd, char *buffer, char *file)
 	return (new_buf);
 }
 
-int	check_map(char **map)
+int	check_length(char **map, int l_len)
 {
 	int	i;
-	int j;
+
+	i = 1;
+	while (map[i])
+	{
+		if (ft_strlen(map[i]) != l_len)
+			return (0);
+		i++;
+	}
+	return (1);
+}
+
+int	check_char(char **map)
+{
+	int	i;
+	int	j;
+	int	c_nb;
+	int	e_nb;
+	int	p_nb;
+
+	i = 0;
+	c_nb = 0;
+	e_nb = 0;
+	p_nb = 0;
+	while (map[i])
+	{
+		j = 0;
+		while (map[i][j])
+		{
+			if (map[i][j] == 'C')
+				c_nb++;
+			else if (map[i][j] == 'E')
+				e_nb++;
+			else if (map[i][j] == 'P')
+				p_nb++;
+			j++;
+		}
+		i++;
+	}
+	if (c_nb >= 1 && e_nb == 1 && p_nb == 1)
+		return (1);
+	return (0);
+}
+
+int	check_walls(char **map, int map_len, int l_len)
+{
+	int	i;
+	int	j;
+
+	i = 0;
+	while (map[i])
+	{
+		j = 0;
+		if (i == 0 || i == map_len - 1)
+		{
+			while (map[i][j])
+			{
+				if (map[i][j] != '1')
+					return (0);
+				j++;
+			}
+		}
+		else
+		{
+			if (map[i][0] != '1' || map[i][l_len - 1] != '1')
+				return (0);
+		}
+		i++;
+	}
+	return (1);
+}
+
+int	count_lines(char **map)
+{
+	int	i;
+
+	i = 0;
+	while (map[i])
+		i++;
+	return (i);
+}
+
+int	find_path(char **map, int p_x, int p_y)
+{
+	static int	found;
+
+	if (map[p_x][p_y] == '1' || !map[p_x][p_y])
+		return (0);
+	else if (map[p_x][p_y] == 'E')
+	{
+		found = 1;
+		return (1);
+	}
+	map[p_x][p_y] = '1';
+	find_path(map, p_x + 1, p_y);
+	find_path(map, p_x - 1, p_y);
+	find_path(map, p_x, p_y + 1);
+	find_path(map, p_x, p_y - 1);
+	if (found)
+		return (1);
+	return (0);
+}
+
+int	valid_path(char **map)
+{
+	int		i;
+	int		j;
+	char	**temp;
 
 	i = 0;
 	while (map[i])
@@ -50,37 +156,30 @@ int	check_map(char **map)
 		j = 0;
 		while (map[i][j])
 		{
-			if ()
+			if (map[i][j] == 'P')
+			{
+				temp = map;
+				if (find_path(temp, i, j))
+					return (1);
+			}
+			j++;
 		}
 		i++;
 	}
+	return (0);
 }
-// int	read_map(int fd, char *buffer, char **map)
-// {
-// 	int	numread;
-// 	int	i;
-// 	int	j;
 
-// 	numread = -1;
-// 	i = 0;
-// 	j = 0;
-// 	while (numread != 0)
-// 	{
-// 		numread = read(fd, buffer, 1);
-// 		if (numread == -1)
-// 			return (0);
-// 		if (buffer[0] == '0' || buffer[0] == '1' || buffer[0] == 'C'
-// 			|| buffer[0] == 'E' || buffer[0] == 'P')
-// 			map[i][j++] = buffer[0];
-// 		else if (buffer[0] == '\n')
-// 		{
-// 			i++;
-// 			j = 0;
-// 		}
-// 		else if (buffer[0] == '\0')
-// 			return (1);
-// 		else
-// 			return (0);
-// 	}
-// 	return (1);
-// }
+int	check_map(char **map)
+{
+	int	i;
+	int	l_len;
+	int	l_count;
+
+	i = 0;
+	l_len = ft_strlen(map[i]);
+	l_count = count_lines(map);
+	if (!check_length(map, l_len) || !check_char(map)
+		|| !check_walls(map, l_count, l_len) || (l_len == l_count) || !valid_path(map))
+		return (0);
+	return (1);
+}

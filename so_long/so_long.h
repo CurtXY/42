@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/07 11:29:50 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/07 13:16:39 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/11 14:03:30 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,19 +22,26 @@ typedef struct s_core
 {
 	void	*mlx;
 	void	*win;
-	int		x;
-	int		y;
+	void	*p_img;
+	void	*w_img;
+	void	*c_img;
+	void	*e_img;
+	void	*f_img;
+	int		p_x;
+	int		p_y;
+	char	**map;
+	int		img_size;
 }				t_core;
 
-typedef struct s_data
-{
-	void	*img;
-	char	*addr;
-	int		bits_per_pixel;
-	int		line_length;
-	int		endian;
-}				t_data;
-
 char	*read_file(int fd, char *buffer, char *file);
+char	**ft_split(const char *s, char c);
+void	ft_bzero(void *s, size_t n);
+void	*ft_calloc(size_t nmemb, size_t size);
+char	*ft_substr(const char *s, unsigned int start, size_t len);
+int		ft_strlen(const char *str);
+
+int		check_map(char **map);
+int		count_lines(char **map);
+
 
 #endif

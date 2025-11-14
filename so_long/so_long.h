@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/07 11:29:50 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/11 14:03:30 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/14 14:35:58 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,18 @@
 # include <unistd.h>
 # include <mlx.h>
 # include <fcntl.h>
+# include <sys/time.h>
+
+typedef struct s_e_img
+{
+	void	*e_0;
+	void	*e_1;
+	void	*e_2;
+	void	*e_3;
+	void	*e_4;
+	void	*e_5;
+	void	*e_6;
+}	t_e_img;
 
 typedef struct s_core
 {
@@ -25,12 +37,18 @@ typedef struct s_core
 	void	*p_img;
 	void	*w_img;
 	void	*c_img;
-	void	*e_img;
+	t_e_img	e_img;
 	void	*f_img;
 	int		p_x;
 	int		p_y;
+	int		e_x;
+	int		e_y;
 	char	**map;
 	int		img_size;
+	int		moves;
+	void	*move_img;
+	int		total_c;
+	int		curr_c;
 }				t_core;
 
 char	*read_file(int fd, char *buffer, char *file);
@@ -39,9 +57,12 @@ void	ft_bzero(void *s, size_t n);
 void	*ft_calloc(size_t nmemb, size_t size);
 char	*ft_substr(const char *s, unsigned int start, size_t len);
 int		ft_strlen(const char *str);
+char	*ft_itoa(int n);
+void	ft_putstr_fd(char *s, int fd);
 
 int		check_map(char **map);
 int		count_lines(char **map);
+int		get_total_c(char **map);
 
 
 #endif

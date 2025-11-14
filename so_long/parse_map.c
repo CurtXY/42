@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/07 11:29:05 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/11 14:24:47 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/14 11:05:05 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -123,9 +123,10 @@ int	count_lines(char **map)
 	return (i);
 }
 
-int	find_path(char **map, int p_x, int p_y)
+int	find_path(char **map, int p_x, int p_y, int max_c)
 {
 	static int	found;
+	static int	coll;
 
 	if (map[p_x][p_y] == '1' || !map[p_x][p_y])
 		return (0);
@@ -134,12 +135,14 @@ int	find_path(char **map, int p_x, int p_y)
 		found = 1;
 		return (1);
 	}
+	else if (map[p_x][p_y] == 'C')
+		coll += 1;
 	map[p_x][p_y] = '1';
-	find_path(map, p_x + 1, p_y);
-	find_path(map, p_x - 1, p_y);
-	find_path(map, p_x, p_y + 1);
-	find_path(map, p_x, p_y - 1);
-	if (found)
+	find_path(map, p_x + 1, p_y, max_c);
+	find_path(map, p_x - 1, p_y, max_c);
+	find_path(map, p_x, p_y + 1, max_c);
+	find_path(map, p_x, p_y - 1, max_c);
+	if (found && coll == max_c)
 		return (1);
 	return (0);
 }
@@ -159,7 +162,7 @@ int	valid_path(char **map)
 			if (map[i][j] == 'P')
 			{
 				temp = map;
-				if (find_path(temp, i, j))
+				if (find_path(temp, i, j, get_total_c(map)))
 					return (1);
 			}
 			j++;
@@ -169,17 +172,57 @@ int	valid_path(char **map)
 	return (0);
 }
 
-int	check_map(char **map)
+int	check_const(char **map)
 {
 	int	i;
+	int	j;
+
+	i = 0;
+	while (map[i])
+	{
+		j = 0;
+		while (map[i][j])
+		{
+			if (map[i][j] != '1' && map[i][j] != '0' && map[i][j] != 'C' && map[i][j] != 'P' && map[i][j] != 'E')
+				return (0);
+			j++;
+		}
+		i++;
+	}
+	return (1);
+}
+
+int	check_map(char **map)
+{
 	int	l_len;
 	int	l_count;
 
-	i = 0;
-	l_len = ft_strlen(map[i]);
+	l_len = ft_strlen(map[0]);
 	l_count = count_lines(map);
-	if (!check_length(map, l_len) || !check_char(map)
-		|| !check_walls(map, l_count, l_len) || (l_len == l_count) || !valid_path(map))
+	if (!check_const(map))
+	{
+		ft_putstr_fd("Error\nThe map can be composed of only 1, 0, C, P, E", 2);
 		return (0);
+	}
+	if (!check_length(map, l_len) || (l_len == l_count))
+	{
+		ft_putstr_fd("Error\nMap must be rectangular", 2);
+		return (0);
+	}
+	if (!check_char(map))
+	{
+		ft_putstr_fd("Error\nTo be valid, a map must contain 1 exit, 1 starting position and at least 1 collectible", 2);
+		return (0);
+	}
+	if (!check_walls(map, l_count, l_len))
+	{
+		ft_putstr_fd("Error\nThe map must be enclosed/surrounded by walls", 2);
+		return (0);
+	}
+	if (!valid_path(map))
+	{
+		ft_putstr_fd("Error\nThere must be a valid path in the map", 2);
+		return (0);
+	}
 	return (1);
 }

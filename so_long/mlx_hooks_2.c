@@ -1,0 +1,73 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   mlx_hooks_2.c                                      :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/11/16 16:36:35 by cbezenco          #+#    #+#             */
+/*   Updated: 2025/11/16 16:37:41 by cbezenco         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "so_long.h"
+
+void	update_move_count(t_core *core)
+{
+	int		y_spot;
+	char	*moves;
+
+	y_spot = ((count_lines(core->map) + 1) * core->img_size);
+	core->moves += 1;
+	moves = ft_itoa(core->moves);
+	mlx_put_image_to_window(core->mlx, core->win, core->move_img, 0,
+		y_spot - core->img_size);
+	mlx_string_put(core->mlx, core->win, 0, y_spot - 32, 0x00FFFFFF, "Moves :");
+	mlx_string_put(core->mlx, core->win, 96, y_spot - 32, 0x00FFFFFF, moves);
+	free(moves);
+}
+
+void	*setup_frame_img(int frame, t_core *core)
+{
+	void	*frame_img;
+
+	if (frame == 0)
+		frame_img = (core->e_img).e_0;
+	else if (frame == 1)
+		frame_img = (core->e_img).e_1;
+	else if (frame == 2)
+		frame_img = (core->e_img).e_2;
+	else if (frame == 3)
+		frame_img = (core->e_img).e_3;
+	else if (frame == 4)
+		frame_img = (core->e_img).e_4;
+	else if (frame == 5)
+		frame_img = (core->e_img).e_5;
+	else if (frame == 6)
+		frame_img = (core->e_img).e_6;
+	return (frame_img);
+}
+
+int	exit_anim(t_core *core)
+{
+	static int				frame;
+	void					*frame_img;
+	static struct timeval	old_time;
+	struct timeval			time;
+
+	frame_img = setup_frame_img(frame, core);
+	if (old_time.tv_sec == 0)
+		gettimeofday(&old_time, NULL);
+	if (frame == 6)
+		frame = 0;
+	gettimeofday(&time, NULL);
+	if (old_time.tv_sec <= time.tv_sec && (old_time.tv_usec - time.tv_usec
+			> 100000 || time.tv_usec - old_time.tv_usec > 100000))
+	{
+		frame++;
+		gettimeofday(&old_time, NULL);
+	}
+	mlx_put_image_to_window(core->mlx, core->win, frame_img,
+		core->e_x * core->img_size, core->e_y * core->img_size);
+	return (0);
+}

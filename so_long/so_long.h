@@ -18,6 +18,7 @@
 # include <mlx.h>
 # include <fcntl.h>
 # include <sys/time.h>
+# include <time.h>
 
 typedef struct s_e_img
 {
@@ -51,7 +52,6 @@ typedef struct s_core
 	int		curr_c;
 }				t_core;
 
-char	*read_file(int fd, char *buffer, char *file);
 char	**ft_split(const char *s, char c);
 void	ft_bzero(void *s, size_t n);
 void	*ft_calloc(size_t nmemb, size_t size);
@@ -60,9 +60,25 @@ int		ft_strlen(const char *str);
 char	*ft_itoa(int n);
 void	ft_putstr_fd(char *s, int fd);
 
+char	*read_file(int fd, char *buffer, char *file);
 int		check_map(char **map);
 int		count_lines(char **map);
-int		get_total_c(char **map);
+int		check_length(char **map, int l_len);
+int		check_char(char **map);
+int		check_walls(char **map, int map_len, int l_len);
+int		valid_path(char **map);
 
+void	setup_core(t_core *core, char **map);
+int		get_total_c(char **map);
+void	create_window(t_core *core);
+
+void	free_map(char **map);
+void	free_img(t_core *core);
+void	end_game(t_core *core);
+int		win_close(t_core *core);
+
+int		print_key(int keycode, t_core *core);
+void	update_move_count(t_core *core);
+int		exit_anim(t_core *core);
 
 #endif

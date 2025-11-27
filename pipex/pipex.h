@@ -19,4 +19,12 @@
 # include <sys/wait.h>
 # include "libft/libft.h"
 
+typedef struct s_data
+{
+	int		pipefd[2];
+	char	**cmd;
+	int		fd_file_1;
+	int		fd_file_2;
+}		t_data;
+
 #endif

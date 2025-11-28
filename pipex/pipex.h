@@ -27,4 +27,12 @@ typedef struct s_data
 	int		fd_file_2;
 }		t_data;
 
+void	check_files(char *file1, char *file2);
+t_data	init_data(char **argv);
+void	child_proc_1(t_data data, char **argv, char **env);
+void	child_proc_2(t_data data, char **argv, char **env);
+void	free_array(char	**arr);
+int		path_is_accessible(char *cmd);
+char	**get_cmd(char **cmd, char **env);
+
 #endif

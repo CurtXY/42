@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/28 10:55:27 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/28 13:45:52 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/12/01 10:39:16 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,9 +37,9 @@ void	child_proc_1(t_data data, char **argv, char **env)
 		perror("fork");
 	else if (child_1 == 0)
 	{
-		setup_in_and_out(data.fd_file_1, data.pipefd[1]);
 		data.cmd = ft_split(argv[2], ' ');
 		data.cmd = get_cmd(data.cmd, env);
+		setup_in_and_out(data.fd_file_1, data.pipefd[1]);
 		close(data.pipefd[0]);
 		if (execve(data.cmd[0], data.cmd, env) == -1)
 		{
@@ -65,9 +65,9 @@ void	child_proc_2(t_data data, char **argv, char **env)
 	else if (child_2 == 0)
 	{
 		data.fd_file_2 = open(argv[4], O_WRONLY | O_TRUNC | O_CREAT, 0777);
-		setup_in_and_out(data.pipefd[0], data.fd_file_2);
 		data.cmd = ft_split(argv[3], ' ');
 		data.cmd = get_cmd(data.cmd, env);
+		setup_in_and_out(data.pipefd[0], data.fd_file_2);
 		if (execve(data.cmd[0], data.cmd, env) == -1)
 		{
 			perror("2nd execve");

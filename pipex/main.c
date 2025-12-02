@@ -17,7 +17,10 @@ int	main(int argc, char **argv, char **env)
 	t_data	data;
 
 	if (argc != 5)
+	{
+		ft_putstr_fd("./pipex must take 4 arguments.\n", 2);
 		return (0);
+	}
 	check_files(argv[1], argv[4]);
 	data = init_data(argv);
 	if (pipe(data.pipefd) == -1)

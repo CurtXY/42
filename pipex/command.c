@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/28 10:56:15 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/28 13:51:37 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/12/01 13:30:35 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,7 +57,8 @@ char	*create_valid_path(char **paths, char *cmd)
 		free(temp);
 		i++;
 	}
-	perror(cmd);
+	ft_putstr_fd(cmd, 2);
+	ft_putstr_fd(" : Command not found or executable\n", 2);
 	return (NULL);
 }
 

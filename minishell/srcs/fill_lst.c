@@ -6,7 +6,7 @@
 /*   By: strieste <strieste@student.42.ch>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/09 12:58:23 by strieste          #+#    #+#             */
-/*   Updated: 2025/12/22 13:51:50 by strieste         ###   ########.fr       */
+/*   Updated: 2025/12/30 11:37:14 by strieste         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 static void		add_redir_node(char *redir, char *file, t_cmd *current);
 static void		add_args_node(char *argument, t_cmd *current);
-static int		get_redir_type(char *redir);
+static char		*remove_quote(char *str, int quote);
 
 t_cmd	*fill_lst(char **array)
 {
@@ -49,16 +49,20 @@ static void	add_redir_node(char *redir, char *file, t_cmd *current)
 {
 	t_redir	*new;
 	t_redir	*tmp;
+	char	*t_str;
 
 	new = ft_calloc(1, sizeof(t_redir));
 	if (!new)
 	{
-		printf("%sMsh: Error Malloc add_redir_node%s\n", RED, NC);
+		ft_putstr_fd("Msh: Error Malloc add_redir_node\n", 2);
 		return ;
 	}
 	new->type = get_redir_type(redir);
 	new->file = ft_strdup(file);
 	new->next = NULL;
+	t_str = remove_quote(new->file, 0);
+	free(new->file);
+	new->file = t_str;
 	if (current->redir == NULL)
 		current->redir = new;
 	else
@@ -73,55 +77,50 @@ static void	add_redir_node(char *redir, char *file, t_cmd *current)
 void	add_args_node(char *argument, t_cmd *current)
 {
 	size_t	count;
+	char	*tmp;
 
 	count = 0;
+	tmp = remove_quote(argument, 0);
 	if (!current->args[0])
 	{
-		if (argument[0] == '"' || argument[0] == '\'')
-			current->args[0] = ft_strtrim(argument, "\"'");
-		else
-			current->args[0] = ft_strdup(argument);
+		current->args[0] = tmp;
 		current->args[1] = NULL;
 	}
 	else
 	{
 		while (current->args[count])
 			count++;
-		if (argument[0] == '"' || argument[0] == '\'')
-			current->args[count++] = ft_strtrim(argument, "\"'");
-		else
-			current->args[count++] = ft_strdup(argument);
+		current->args[count++] = tmp;
 		current->args[count] = 0;
 	}
 	return ;
 }
 
-int	is_redir(char *str)
+static char	*remove_quote(char *str, int quote)
 {
-	if (ft_strlen(str) == 1)
-	{
-		if (str[0] == '>' || str[0] == '<')
-			return (1);
-	}
-	else if (ft_strlen(str) == 2)
-	{
-		if (str[0] == '>' && str[1] == '>')
-			return (1);
-		if (str[0] == '<' && str[1] == '<')
-			return (1);
-	}
-	return (0);
-}
+	size_t	count;
+	char	*result;
+	int		len;
 
-static int	get_redir_type(char *redir)
-{
-	if (ft_strlen(redir) == 2 && redir[0] == '>' && redir[1] == '>')
-		return (R_APPEND);
-	if (ft_strlen(redir) == 2 && redir[0] == '<' && redir[1] == '<')
-		return (R_HEREDOC);
-	if (ft_strlen(redir) == 1 && redir[0] == '>')
-		return (R_OUT);
-	if (ft_strlen(redir) == 1 && redir[0] == '<')
-		return (R_IN);
-	return (-1);
+	count = 0;
+	quote = 0;
+	len = 0;
+	result = malloc((ft_strlen(str) + 1) * sizeof(char));
+	if (!result)
+		return (NULL);
+	while (str[count])
+	{
+		if (str[count] == '\'' || str[count] == '"')
+		{
+			quote = str[count++];
+			while (str[count] && str[count] != quote)
+				result[len++] = str[count++];
+			if (str[count + 1] && str[count] == quote)
+				count++;
+		}
+		else
+			result[len++] = str[count++];
+	}
+	result[len] = '\0';
+	return (result);
 }

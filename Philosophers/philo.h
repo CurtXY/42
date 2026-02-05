@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/03 14:57:35 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/04 15:37:40 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/05 11:24:05 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,11 +23,10 @@ typedef struct s_philo
 {
 	int				id;
 	pthread_t		thread;
-	useconds_t		t_die;
+	//useconds_t		t_die;
 	useconds_t		t_eat;
 	useconds_t		t_sleep;
-	useconds_t		lastmeal;
-	useconds_t		starttime;
+	struct timeval	lastmeal;
 	int				dying;
 	int				eating;
 	int				sleeping;
@@ -40,7 +39,8 @@ typedef struct s_data
 {
 	t_philo			**philos;
 	int				nb_philo;
-	struct timeval	*timer;
+	struct timeval	timer;
+	useconds_t		t_die;
 	pthread_t		monitor;
 }		t_data;
 

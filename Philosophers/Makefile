@@ -2,7 +2,7 @@ NAME = philo
 CC = cc
 FLAGS = -Wall -Werror -Wextra -g
 
-SRCS = main.c utils.c
+SRCS = main.c utils.c setup.c routines.c
 
 OBJS = $(SRCS:%.c=%.o)
 

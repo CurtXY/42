@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/03 14:57:35 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/05 11:24:05 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/09 14:23:48 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,17 @@ typedef struct s_data
 	pthread_t		monitor;
 }		t_data;
 
-int	ft_atoi(const char *nptr);
+int		ft_atoi(const char *nptr);
+int		check_is_num(char *str);
+int		check_argv(char **argv);
+void	free_all(t_data *data);
+void	*philo_routine(void *arg);
+void	*monitor_routine(void *arg);
+int		create_philos(t_data *data, char **argv);
+void	link_forks(t_data *data, int nb_philo);
+long	get_timestamp(t_data *data);
+int		check_death(struct timeval l_meal, useconds_t t_die);
+void	propage_death(t_data *data);
+int		check_meals(t_philo **philos, int limit);
 
 #endif

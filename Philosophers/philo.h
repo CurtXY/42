@@ -30,6 +30,7 @@ typedef struct s_philo
 	int				dying;
 	int				eating;
 	int				sleeping;
+	int				meals;
 	struct s_data	*data;
 	pthread_mutex_t	fork;
 	pthread_mutex_t	*o_fork;
@@ -39,6 +40,7 @@ typedef struct s_data
 {
 	t_philo			**philos;
 	int				nb_philo;
+	int				meal_restrict;
 	struct timeval	timer;
 	useconds_t		t_die;
 	pthread_t		monitor;

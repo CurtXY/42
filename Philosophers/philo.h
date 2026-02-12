@@ -26,7 +26,7 @@ typedef struct s_philo
 	//useconds_t		t_die;
 	useconds_t		t_eat;
 	useconds_t		t_sleep;
-	struct timeval	lastmeal;
+	long			lastmeal;
 	int				dying;
 	int				eating;
 	int				sleeping;
@@ -41,7 +41,7 @@ typedef struct s_data
 	t_philo			**philos;
 	int				nb_philo;
 	int				meal_restrict;
-	struct timeval	timer;
+	long			timer;
 	useconds_t		t_die;
 	pthread_t		monitor;
 }		t_data;
@@ -55,7 +55,13 @@ void	*monitor_routine(void *arg);
 int		create_philos(t_data *data, char **argv);
 void	link_forks(t_data *data, int nb_philo);
 long	get_timestamp(t_data *data);
-int		check_death(struct timeval l_meal, useconds_t t_die);
+int		check_death(long l_meal, useconds_t t_die);
+void	propage_death(t_data *data);
+int		check_meals(t_philo **philos, int limit);
+long	get_curr_time(void);
+void	new_usleep(long msec);
+long	get_curr_time(void);
+int		check_death(long l_meal, useconds_t t_die);
 void	propage_death(t_data *data);
 int		check_meals(t_philo **philos, int limit);
 

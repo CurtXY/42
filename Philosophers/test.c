@@ -11,18 +11,26 @@
 /* ************************************************************************** */
 
 #include "philo.h"
+#include <sys/types.h>
+#include <sys/wait.h>
 
 int	main(void)
 {
-	struct timeval	time;
-	long			num;
+	pid_t	child;
+	int		status;
 
-	gettimeofday(&time, NULL);
-	num = time.tv_sec;
-	printf("%li seconds\n", time.tv_sec);
-	printf("%li seconds\n", (time.tv_sec - 1));
-	num = time.tv_usec;
-	printf("%li microseconds\n", time.tv_usec);
-	printf("%li microseconds\n", (time.tv_usec - 1));
+	status = 0;
+	child = fork();
+	if (child == -1)
+		return (0);
+	if (child == 0)
+	{
+		printf("OUAIS\n");
+	}
+	else
+	{
+		waitpid(child, &status, 0);
+		printf("YAOUH\n");
+	}
 	return (0);
 }

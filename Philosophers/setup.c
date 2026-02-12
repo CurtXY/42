@@ -36,7 +36,6 @@ int	help_philos(t_data *data, char **argv, int i)
 		return (1);
 	}
 	philo->id = i + 1;
-	data->t_die = ft_atoi(argv[2]);
 	philo->t_eat = ft_atoi(argv[3]);
 	philo->t_sleep = ft_atoi(argv[4]);
 	philo->dying = 0;
@@ -73,6 +72,7 @@ int	create_philos(t_data *data, char **argv)
 	}
 	data->philos[i] = NULL;
 	data->nb_philo = nb_philo;
+	data->t_die = ft_atoi(argv[2]);
 	return (0);
 }
 

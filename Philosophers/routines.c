@@ -22,11 +22,11 @@ void	philo_eat(t_philo *philo)
 	if (!(philo->dying))
 		printf("%li %i has taken a fork\n",
 			get_timestamp(philo->data), philo->id);
-	gettimeofday(&(philo->lastmeal), NULL);
+	philo->lastmeal = get_curr_time();
 	if (!(philo->dying))
 		printf("%li %i is eating\n", get_timestamp(philo->data), philo->id);
 	philo->eating = 0;
-	usleep(philo->t_eat * 1000);
+	new_usleep(philo->t_eat);
 	philo->meals += 1;
 	pthread_mutex_unlock(&(philo->fork));
 	pthread_mutex_unlock(philo->o_fork);
@@ -48,7 +48,7 @@ void	*philo_routine(void *arg)
 			if (!(philo->dying))
 				printf("%li %i is sleeping\n",
 					get_timestamp(philo->data), philo->id);
-			usleep(philo->t_sleep * 1000);
+			new_usleep(philo->t_sleep);
 			philo->sleeping = 0;
 		}
 		else
@@ -71,12 +71,11 @@ int	is_philo_dead(t_data *data)
 	{
 		if (check_death(data->philos[i]->lastmeal, data->t_die))
 		{
-			data->philos[i]->dying = 1;
+			propage_death(data);
 			printf("%li %i died\n",
 				get_timestamp(data), data->philos[i]->id);
 			pthread_mutex_unlock(&(data->philos[i]->fork));
 			pthread_mutex_unlock(data->philos[i]->o_fork);
-			propage_death(data);
 			return (1);
 		}
 		i++;
@@ -98,11 +97,11 @@ void	*monitor_routine(void *arg)
 			if (check_meals(data->philos, data->meal_restrict))
 			{
 				propage_death(data);
+				new_usleep(1);
 				printf("Miam ! That was delicious !\n");
 				return (NULL);
 			}
 		}
-		usleep(1000);
 	}
 	return (NULL);
 }

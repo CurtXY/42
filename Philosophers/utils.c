@@ -86,19 +86,8 @@ void	free_all(t_data *data)
 
 long	get_timestamp(t_data *data)
 {
-	struct timeval	curr;
-	long			sec;
-	long			msec;
-	long			res;
+	long	curr;
 
-	gettimeofday(&curr, NULL);
-	sec = (curr.tv_sec - data->timer.tv_sec) * 1000;
-	msec = (curr.tv_usec - data->timer.tv_usec) / 1000;
-	if (sec == 0 && msec > 0)
-		res = msec;
-	else if (&sec > 0 && msec <= 0)
-		res = sec - (msec * -1);
-	else
-		res = sec + msec;
-	return (res);
+	curr = get_curr_time();
+	return (curr - data->timer);
 }

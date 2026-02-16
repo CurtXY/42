@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/09 10:01:44 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/12 12:37:33 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/16 16:07:15 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,9 @@ int	help_philos(t_data *data, char **argv, int i)
 	philo = malloc(sizeof(t_philo));
 	if (!philo)
 	{
+		printf("Problem with malloc for philosophers\n");
 		free_rest(data->philos, i);
+		data->freed = 1;
 		return (1);
 	}
 	philo->id = i + 1;
@@ -44,13 +46,31 @@ int	help_philos(t_data *data, char **argv, int i)
 	philo->meals = 0;
 	philo->data = data;
 	philo->lastmeal = data->timer;
-	if (pthread_mutex_init(&(philo->fork), NULL))
-	{
-		free(philo);
-		free_rest(data->philos, i);
-		return (1);
-	}
 	data->philos[i] = philo;
+	return (0);
+}
+
+int	create_forks(t_philo **philos)
+{
+	int	i;
+
+	i = 0;
+	while (philos[i])
+	{
+		if (pthread_mutex_init(&(philos[i]->fork), NULL))
+		{
+			printf("Problem with mutex_init\n");
+			i--;
+			while (i >= 0)
+			{
+				pthread_mutex_destroy(&(philos[i]->fork));
+				i--;
+			}
+			philos[0]->data->destroyed = 1;
+			return (1);
+		}
+		i++;
+	}
 	return (0);
 }
 
@@ -61,8 +81,13 @@ int	create_philos(t_data *data, char **argv)
 
 	i = 0;
 	nb_philo = ft_atoi(argv[1]);
+	data->destroyed = 0;
+	data->freed = 0;
 	data->philos = malloc(sizeof(t_philo *) * (nb_philo + 1));
 	if (!data->philos)
+		return (1);
+	if (pthread_mutex_init(&(data->output), NULL)
+		|| pthread_mutex_init(&(data->general), NULL))
 		return (1);
 	while (i < nb_philo)
 	{
@@ -73,6 +98,8 @@ int	create_philos(t_data *data, char **argv)
 	data->philos[i] = NULL;
 	data->nb_philo = nb_philo;
 	data->t_die = ft_atoi(argv[2]);
+	if (create_forks(data->philos))
+		return (1);
 	return (0);
 }
 
@@ -81,6 +108,11 @@ void	link_forks(t_data *data, int nb_philo)
 	int	i;
 
 	i = 0;
+	if (nb_philo == 1)
+	{
+		data->philos[0]->o_fork = &(data->philos[0]->fork);
+		return ;
+	}
 	while (i < nb_philo)
 	{
 		if (i == 0)

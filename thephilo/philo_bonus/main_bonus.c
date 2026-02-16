@@ -6,11 +6,45 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 08:40:53 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/12 14:30:00 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/16 14:44:20 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "philo_bonus.h"
+
+void	print_message(int type, t_data *data, int id)
+{
+	sem_wait(data->output);
+	if (type == 1)
+		printf("%li %i has taken a fork\n",
+			get_timestamp(data), id);
+	else if (type == 2)
+		printf("%li %i is eating\n", get_timestamp(data), id);
+	else if (type == 3)
+		printf("%li %i is sleeping\n",
+			get_timestamp(data), id);
+	else if (type == 4)
+		printf("%li %i is thinking\n",
+			get_timestamp(data), id);
+	else if (type == 5)
+		printf("%li %i died\n",
+			get_timestamp(data), id);
+	else if (type == 6)
+		printf("Miam ! That was delicious !\n");
+	sem_post(data->output);
+}
+
+int	is_dead(t_philo *philo)
+{
+	sem_wait(philo->data->general);
+	if (!philo->dying)
+	{
+		sem_post(philo->data->general);
+		return (1);
+	}
+	sem_post(philo->data->general);
+	return (0);
+}
 
 int	launch_philo_threads(t_data *data, int nb_philo)
 {
@@ -62,7 +96,6 @@ int	main(int argc, char **argv)
 		data.meal_restrict = ft_atoi(argv[5]);
 	if (check_argv(argv, argc))
 		return (1);
-	sem_unlink("/forks");
 	data.timer = get_curr_time();
 	if (create_philos(&data, argv))
 	{

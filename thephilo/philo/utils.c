@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 10:53:49 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/12 15:11:21 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/16 16:10:41 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,16 +70,16 @@ int	check_argv(char **argv, int argc)
 	int	i;
 
 	i = 1;
-	if (ft_atoi(argv[1]) == 0)
-	{
-		printf("There must be at least one philosopher\n");
-		return (1);
-	}
 	while (argv[i])
 	{
 		if (check_is_num(argv[i]))
 			return (1);
 		i++;
+	}
+	if (ft_atoi(argv[1]) == 0)
+	{
+		printf("There must be at least one philosopher\n");
+		return (1);
 	}
 	if (argc == 6)
 	{
@@ -97,9 +97,15 @@ void	free_all(t_data *data)
 	int	i;
 
 	i = 0;
+	pthread_mutex_destroy(&(data->general));
+	pthread_mutex_destroy(&(data->output));
+	if (data->destroyed || data->freed)
+	{
+		free(data->philos);
+		return ;
+	}
 	while (data->philos[i] && i < data->nb_philo)
 	{
-		pthread_mutex_unlock(&(data->philos[i]->fork));
 		pthread_mutex_destroy(&(data->philos[i]->fork));
 		free(data->philos[i]);
 		i++;

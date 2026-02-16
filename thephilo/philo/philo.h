@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/03 14:57:35 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/12 12:50:32 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/16 15:35:38 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,6 +42,10 @@ typedef struct s_data
 	int				meal_restrict;
 	long			timer;
 	long			t_die;
+	int				freed;
+	int				destroyed;
+	pthread_mutex_t	general;
+	pthread_mutex_t	output;
 	pthread_t		monitor;
 }		t_data;
 
@@ -59,5 +63,7 @@ void	propage_death(t_data *data);
 int		check_meals(t_philo **philos, int limit);
 long	get_curr_time(void);
 void	new_usleep(long msec, t_philo *philo);
+int		is_dead(t_philo *philo);
+void	print_message(int type, t_data *data, int id);
 
 #endif

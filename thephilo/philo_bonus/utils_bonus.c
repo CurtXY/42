@@ -6,17 +6,17 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 11:03:36 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/12 13:37:23 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/16 16:16:57 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "philo_bonus.h"
 
-int	ft_atoi(const char *nptr)
+long	ft_atoi(const char *nptr)
 {
-	int	i;
-	int	temp;
-	int	res;
+	int		i;
+	int		temp;
+	long	res;
 
 	i = 0;
 	res = 0;
@@ -76,6 +76,11 @@ int	check_argv(char **argv, int argc)
 			return (1);
 		i++;
 	}
+	if (ft_atoi(argv[1]) == 0)
+	{
+		printf("There must be at least one philosopher\n");
+		return (1);
+	}
 	if (argc == 6)
 	{
 		if (ft_atoi(argv[argc - 1]) == 0)
@@ -92,13 +97,15 @@ void	free_all(t_data *data)
 	int	i;
 
 	i = 0;
-	while (data->philos[i] && i < data->nb_philo)
+	while (data->philos[i] && i < data->nb_philo && !data->freed)
 	{
 		free(data->philos[i]);
 		i++;
 	}
 	free(data->philos);
 	sem_close(data->forks);
+	sem_close(data->general);
+	sem_close(data->output);
 }
 
 long	get_timestamp(t_data *data)

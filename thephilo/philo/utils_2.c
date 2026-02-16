@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 08:30:36 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/12 11:36:12 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/16 12:19:54 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@ void	new_usleep(long msec, t_philo *philo)
 	while (get_curr_time() < curr + msec)
 	{
 		usleep(10);
-		if (philo->dying)
+		if (!is_dead(philo))
 			return ;
 	}
 }
@@ -48,11 +48,13 @@ void	propage_death(t_data *data)
 	int	i;
 
 	i = 0;
+	pthread_mutex_lock(&(data->general));
 	while (data->philos[i] && data->nb_philo)
 	{
 		data->philos[i]->dying = 1;
 		i++;
 	}
+	pthread_mutex_unlock(&(data->general));
 }
 
 int	check_meals(t_philo **philos, int limit)

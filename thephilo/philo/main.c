@@ -6,11 +6,45 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/03 14:54:07 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/12 14:50:53 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/16 14:40:41 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "philo.h"
+
+void	print_message(int type, t_data *data, int id)
+{
+	pthread_mutex_lock(&(data->output));
+	if (type == 1)
+		printf("%li %i has taken a fork\n",
+			get_timestamp(data), id);
+	else if (type == 2)
+		printf("%li %i is eating\n", get_timestamp(data), id);
+	else if (type == 3)
+		printf("%li %i is sleeping\n",
+			get_timestamp(data), id);
+	else if (type == 4)
+		printf("%li %i is thinking\n",
+			get_timestamp(data), id);
+	else if (type == 5)
+		printf("%li %i died\n",
+			get_timestamp(data), id);
+	else if (type == 6)
+		printf("Miam ! That was delicious !\n");
+	pthread_mutex_unlock(&(data->output));
+}
+
+int	is_dead(t_philo *philo)
+{
+	pthread_mutex_lock(&(philo->data->general));
+	if (!philo->dying)
+	{
+		pthread_mutex_unlock(&(philo->data->general));
+		return (1);
+	}
+	pthread_mutex_unlock(&(philo->data->general));
+	return (0);
+}
 
 int	launch_philo_threads(t_data *data, int nb_philo)
 {

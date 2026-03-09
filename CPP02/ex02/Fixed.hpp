@@ -43,9 +43,9 @@ class Fixed {
         Fixed operator/(Fixed const & right);
 
         Fixed & operator++( void );
-        Fixed & operator++( int );
+        Fixed operator++( int );
         Fixed & operator--( void );
-        Fixed & operator--( int );
+        Fixed operator--( int );
 
         static Fixed & min(Fixed & num1, Fixed & num2);
         static const Fixed & min(Fixed const & num1, Fixed const & num2);

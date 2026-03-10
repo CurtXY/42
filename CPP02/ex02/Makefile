@@ -1,4 +1,4 @@
-NAME	= bsp
+NAME	= fixed
 CC		= c++
 CFLAGS	= -Wall -Werror -Wextra -g -std=c++98
 

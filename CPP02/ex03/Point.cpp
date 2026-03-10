@@ -6,34 +6,40 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/07 13:06:18 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/03/07 16:06:26 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/03/09 10:25:26 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Point.hpp"
+#include "Fixed.hpp"
 
-Point::Point(): x(0), y(0) {}
+Point::Point() {}
 
-Point::Point(Point const & other): x(other.x), y(other.y) {
-    // x = other.x;
-    // y = other.y;
-    return ;
-}
+Point::Point(Point const & other): x(other.x), y(other.y) {}
 
-Point & Point::operator=(Point const & other) {
-    x = other.x;
-    y = other.y;
-    return (*this);
+Point const Point::operator=(Point const & other) {
+    Point const temp(other);
+    return (temp);
 }
 
 Point::~Point() {}
 
 Point::Point(float const p1, float const p2): x(p1), y(p2) {}
 
-int     Point::cross_product(Point const other, Point const point) {
-    Fixed   d;
-    d = (other.x - x) * (point.y - y) - (other.y - y) * (point.x - x);
-    if (d > 0)
+Fixed Point::getX() const {
+    Fixed temp(x);
+    return (temp);
+}
+
+Fixed Point::getY() const {
+    Fixed temp(y);
+    return (temp);
+}
+
+int     cross_product(Point const & p1, Point const & p2, Point const & point) {
+    float   d;
+    d = ((p2.getX() - p1.getX()) * (point.getY() - p1.getY()) - (p2.getY() - p1.getY()) * (point.getX() - p1.getX())).toFloat();
+    if (d < 0)
         return (1);
     return (0);
 }
@@ -43,9 +49,9 @@ bool    bsp(Point const a, Point const b, Point const c, Point const point) {
     int   c_prod_bc;
     int   c_prod_ca;
 
-    c_prod_ab = a.cross_product(b, point);
-    c_prod_bc = b.cross_product(c, point);
-    c_prod_ca = c.cross_product(a, point);
+    c_prod_ab = cross_product(a, b, point);
+    c_prod_bc = cross_product(b, c, point);
+    c_prod_ca = cross_product(c, a, point);
 
     if (c_prod_ab + c_prod_bc + c_prod_ca == 3)
         return (true);

@@ -1,0 +1,67 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ClapTrap.cpp                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/03/09 10:53:25 by cbezenco          #+#    #+#             */
+/*   Updated: 2026/03/09 14:04:56 by cbezenco         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "ClapTrap.hpp"
+
+ClapTrap::ClapTrap(): name_("default"), hp_(1), energy_(1), attack_(0) {
+    std::cout << "ClapTrap default Constructor called" << std::endl;
+}
+
+ClapTrap::ClapTrap( std::string name): name_(name), hp_(10), energy_(10), attack_(0) {
+    std::cout << "ClapTrap parametrical Constructor called" << std::endl;
+}
+
+ClapTrap::ClapTrap( ClapTrap const & other) {
+    std::cout << "Copy Constructor called" << std::endl;
+    name_ = other.name_;
+    hp_ = other.hp_;
+    energy_ = other.energy_;
+    attack_ = other.attack_;
+    return ;
+}
+
+ClapTrap & ClapTrap::operator=( ClapTrap const & other) {
+    std::cout << "Copy assignement Constructor called" << std::endl;
+    name_ = other.name_;
+    hp_ = other.hp_;
+    energy_ = other.energy_;
+    attack_ = other.attack_;
+    return (*this);
+}
+
+ClapTrap::~ClapTrap() {
+    std::cout << "Destructor called" << std::endl;
+}
+
+void    ClapTrap::attack( const std::string& target ) {
+    if (energy_ > 0 && hp_ > 0)
+    {
+        energy_--;
+        std::cout << "ClapTrap " << name_ << " attacks " << target << ", causing " << attack_ << " points of damage!" << std::endl;
+    }
+    else if (energy_ == 0)
+        std::cout << "No energy points left." << std::endl;
+    else if (hp_ == 0)
+        std::cout << "No hit points left." << std::endl;
+}
+
+void    ClapTrap::takeDamage(unsigned int amount) {
+    std::cout << "ClapTrap " << name_ << " takes " << amount << " damage points. " << std::endl;
+    hp_ -= amount;
+    if (hp_ < 0)
+        hp_ = 0;
+}
+
+void    ClapTrap::beRepaired(unsigned int amount) {
+    std::cout << "ClapTrap " << name_ << " regains " << amount << " hit points. " << std::endl;
+    hp_ += amount;
+}

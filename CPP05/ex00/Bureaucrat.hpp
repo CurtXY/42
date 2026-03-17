@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/16 17:00:35 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/03/16 18:51:50 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/03/17 09:26:05 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,20 +32,20 @@ class Bureaucrat {
         ~Bureaucrat();
 
         Bureaucrat( std::string name, int grade);
-        std::string & getName() const;
-        int & getGrade() const;
+        std::string const & getName() const;
+        int getGrade() const;
         void    gradeUp();
         void    gradeDown();
-        class GradeToHighException : public std::exception {
+        class GradeTooHighException : public std::exception {
 
             virtual const char* what() const throw();
         };
-        class GradeToLowException : public std::exception {
+        class GradeTooLowException : public std::exception {
 
             virtual const char* what() const throw();
         };
 };
 
-std::ostream operator<<(std::ostream & os, Bureaucrat const & other) ;
+std::ostream & operator<<(std::ostream & os, Bureaucrat const & other) ;
 
 #endif

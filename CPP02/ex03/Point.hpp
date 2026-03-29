@@ -24,7 +24,7 @@ class Point {
         //canonical form
         Point();
         Point(Point const & other);
-        Point const operator=(Point const & other);
+        Point & operator=(Point const & other);
         ~Point();
     
         Point(float const x, float const y);
@@ -32,7 +32,7 @@ class Point {
         Fixed getY() const;
 };
 
-int     cross_product(Point const & other, Point const & point);
+int     cross_product(Point const & p1, Point const & p2, Point const & point);
 bool    bsp(Point const a, Point const b, Point const c, Point const point);
 
 #endif

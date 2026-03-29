@@ -1,6 +1,6 @@
 NAME	= fixed
 CC		= c++
-CFLAGS	= -Wall -Werror -Wextra -g -std=c++98
+CFLAGS	= -Wall -Werror -Wextra -std=c++98
 
 SRCS	= main.cpp Fixed.cpp
 

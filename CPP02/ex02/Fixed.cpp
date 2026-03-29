@@ -13,58 +13,53 @@
 #include "Fixed.hpp"
 
 Fixed::Fixed( void ) {
-    std::cout << "Default constructor called" << std::endl;
     this->_value = 0;
     return ;
 }
 
 Fixed::Fixed( int const num ) {
-    std::cout << "Int constructor called" << std::endl;
     this->_value = (num << this->_fractionalBits);
     return ;
 }
 
 Fixed::Fixed( float const num ) {
-    std::cout << "Float constructor called" << std::endl;
     this->_value = roundf(num * (1 << this->_fractionalBits));
     return ;
 }
 
 Fixed::Fixed( Fixed const & src) {
-    std::cout << "Copy constructor called" << std::endl;
     _value = src._value;
     return ;
 }
 
 Fixed & Fixed::operator=( Fixed const & right) {
-    std::cout << "Copy assignment operator called" << std::endl;
     if (this != &right)
         this->_value = right._value;
     return (*this);
 }
 
 bool Fixed::operator<(Fixed const & right) {
-    return (this->getRawBits() < right.getRawBits());
+    return (this->_value < right._value);
 }
 
 bool Fixed::operator<=(Fixed const & right) {
-    return (this->getRawBits() <= right.getRawBits());
+    return (this->_value <= right._value);
 }
 
 bool Fixed::operator>(Fixed const & right) {
-    return (this->getRawBits() > right.getRawBits());
+    return (this->_value > right._value);
 }
 
 bool Fixed::operator>=(Fixed const & right) {
-    return (this->getRawBits() >= right.getRawBits());
+    return (this->_value >= right._value);
 }
 
 bool Fixed::operator==(Fixed const & right) {
-    return (this->getRawBits() == right.getRawBits());
+    return (this->_value == right._value);
 }
 
 bool Fixed::operator!=(Fixed const & right) {
-    return (this->getRawBits() != right.getRawBits());
+    return (this->_value != right._value);
 }
 
 Fixed Fixed::operator+(Fixed const & right) {
@@ -106,17 +101,14 @@ Fixed Fixed::operator--( int ) {
 }
 
 Fixed::~Fixed( void ) {
-    std::cout << "Destructor called" << std::endl;
     return ;
 }
 
 int     Fixed::getRawBits( void ) const {
-    std::cout << "getRawBits member function called" << std::endl;
     return (this->_value);
 }
 
 void    Fixed::setRawBits( int const raw ) {
-    std::cout << "setRawBits member function called" << std::endl;
     this->_value = raw;
     return ;
 }

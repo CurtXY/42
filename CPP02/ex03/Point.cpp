@@ -13,18 +13,19 @@
 #include "Point.hpp"
 #include "Fixed.hpp"
 
-Point::Point() {}
+Point::Point(): x(Fixed()), y(Fixed()) {}
+
+Point::Point(float const p1, float const p2): x(Fixed(p1)), y(Fixed(p2)) {}
 
 Point::Point(Point const & other): x(other.x), y(other.y) {}
 
-Point const Point::operator=(Point const & other) {
-    Point const temp(other);
-    return (temp);
+Point & Point::operator=(Point const & other) {
+    if (this != &other)
+        *this = other;
+    return (*this);
 }
 
 Point::~Point() {}
-
-Point::Point(float const p1, float const p2): x(p1), y(p2) {}
 
 Fixed Point::getX() const {
     Fixed temp(x);

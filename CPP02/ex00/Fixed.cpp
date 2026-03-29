@@ -20,13 +20,13 @@ Fixed::Fixed( void ) {
 
 Fixed::Fixed( Fixed const & src) {
     std::cout << "Copy constructor called" << std::endl;
-    this->_value = src.getRawBits();
+    this->_value = src._value;
     return ;
 }
 
 Fixed & Fixed::operator=( Fixed const & right) {
     std::cout << "Copy assignment operator called" << std::endl;
-    this->_value = right.getRawBits();
+    this->_value = right._value;
     return (*this);
 }
 

@@ -32,13 +32,13 @@ Fixed::Fixed( float const num ) {
 
 Fixed::Fixed( Fixed const & src) {
     std::cout << "Copy constructor called" << std::endl;
-    this->_value = src.getRawBits();
+    this->_value = src._value;
     return ;
 }
 
 Fixed & Fixed::operator=( Fixed const & right) {
     std::cout << "Copy assignment operator called" << std::endl;
-    this->_value = right.getRawBits();
+    this->_value = right._value;
     return (*this);
 }
 
@@ -48,12 +48,10 @@ Fixed::~Fixed( void ) {
 }
 
 int     Fixed::getRawBits( void ) const {
-    std::cout << "getRawBits member function called" << std::endl;
     return (this->_value);
 }
 
 void    Fixed::setRawBits( int const raw ) {
-    std::cout << "setRawBits member function called" << std::endl;
     this->_value = raw;
     return ;
 }

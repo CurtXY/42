@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/24 15:41:10 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/03/25 15:37:26 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/04/08 14:26:27 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,9 @@
 #include <typeinfo>
 #include <cstdlib>
 #include <iomanip>
+#include <limits>
+#include <cerrno>
+#include <string.h>
 
 ScalarConverter::ScalarConverter() {
     return ;
@@ -47,8 +50,19 @@ void    ScalarConverter::convert( std::string str) {
         }
     }
     
-    double literal = std::strtod(str.c_str(), NULL);
-    
+    char* end;
+    double literal = strtod(str.c_str(), &end);
+
+    if (strcmp(end, "f") != 0 && strcmp(end, "nan") != 0 && strcmp(end, "inf") != 0)
+    {
+        std::cout << "This type conversion is not possible." << std::endl;
+        return ;
+    }
+    if (literal == std::numeric_limits<double>::infinity())
+    {
+        print_plus_inf();
+        return ;
+    }
     if ((literal == 0 && str.length() > 1))
     {
         std::cout << "This type conversion is not possible." << std::endl;
@@ -57,38 +71,53 @@ void    ScalarConverter::convert( std::string str) {
     // str is a char
     if (std::isalpha(str[0]))
     {
-        std::cout << literal << std::endl;
         print_char(str);
         return ;
     }
-    if (literal)
-        print_value(literal);
+    print_value(literal);
 }
 
 void    print_value( double literal) {
+
     char c = static_cast<char>(literal);
     int i = static_cast<int>(literal);
     float f = static_cast<float>(literal);
-    double d = literal;
+    //char
+    if (i > 32 && i < 127)
+        std::cout << "char: '" << c << "'" << std::endl;
+    else if (i > 127 || (f > std::numeric_limits<int>::max() || f < std::numeric_limits<int>::min()))
+        std::cout << "char: impossible" << std::endl;
+    else
+        std::cout << "char: Non-displayable" << std::endl;
+    
+    //int
+    if (f > std::numeric_limits<int>::max() || f < std::numeric_limits<int>::min())
+        std::cout << "int: impossible" << std::endl;
+    else
+        std::cout << "int: " << i << std::endl;
 
-    std::cout << "char: '" << c << "'" << std::endl;
-    std::cout << "int: " << i << std::endl;
-    std::cout << "float: " << f << "f" << std::endl;
-    std::cout << "double: " << d << std::endl;
+    //float
+    if (literal > std::numeric_limits<float>::max() || literal < std::numeric_limits<float>::min())
+        std::cout << "float: impossible" << std::endl;
+    else
+        std::cout << "float: " << std::fixed << std::setprecision(1) << f << "f" << std::endl;
+    
+    //double
+    if (errno == ERANGE)
+        std::cout << "double: impossible" << std::endl;
+    else
+        std::cout << "double: " << std::fixed << std::setprecision(1) << literal << std::endl;
 }
 
 void    print_char( std::string str) {
-    int i;
-    i = static_cast<int>(str[0]);
-    float f;
-    f = static_cast<float>(str[0]);
-    double d;
-    d = static_cast<double>(str[0]);
+    int i = static_cast<int>(str[0]);
+    float f = static_cast<float>(str[0]);
+    double d = static_cast<double>(str[0]);
 
     std::cout << "char: '" << str[0] << "'" << std::endl;
     std::cout << "int: " << i << std::endl;
-    std::cout << "float: " << f << ".0f" << std::endl;
-    std::cout << "double: " << d << ".0" << std::endl;
+    std::cout << "float: " << std::fixed << std::setprecision(1) << f << "f" << std::endl;
+    std::cout << "double: " << std::fixed << std::setprecision(1) << d << std::endl;
 }
 
 void    print_nan() {

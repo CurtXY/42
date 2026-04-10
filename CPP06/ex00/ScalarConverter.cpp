@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/24 15:41:10 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/04/08 14:26:27 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/04/10 15:26:57 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,9 +39,9 @@ ScalarConverter::~ScalarConverter() {
 
 void    ScalarConverter::convert( std::string str) {
     // check for exceptions
-    void (*funcptr[6])() = {&print_nan, &print_nan, &print_plus_inf, &print_plus_inf, &print_minus_inf, &print_minus_inf};
-    std::string list[6] = {"nan", "nanf", "+inf", "+inff", "-inf", "-inff"};
-    for (int i = 0 ; i < 6 ; i++)
+    void (*funcptr[8])() = {&print_nan, &print_nan, &print_plus_inf, &print_plus_inf, &print_plus_inf, &print_plus_inf, &print_minus_inf, &print_minus_inf};
+    std::string list[8] = {"nan", "nanf", "+inf", "+inff", "inf", "inff", "-inf", "-inff"};
+    for (int i = 0 ; i < 8 ; i++)
     {
         if (list[i].compare(str) == 0)
         {
@@ -53,10 +53,19 @@ void    ScalarConverter::convert( std::string str) {
     char* end;
     double literal = strtod(str.c_str(), &end);
 
-    if (strcmp(end, "f") != 0 && strcmp(end, "nan") != 0 && strcmp(end, "inf") != 0)
+    if (end && end[0])
     {
-        std::cout << "This type conversion is not possible." << std::endl;
-        return ;
+        // str is a char
+        if (std::isprint(end[0]) && end[1] == '\0')
+        {
+            print_char(str);
+            return ;
+        }
+        if (strcmp(end, "f") != 0)
+        {
+            std::cout << "This type conversion is not possible." << std::endl;
+            return ;
+        }
     }
     if (literal == std::numeric_limits<double>::infinity())
     {
@@ -68,16 +77,10 @@ void    ScalarConverter::convert( std::string str) {
         std::cout << "This type conversion is not possible." << std::endl;
         return ;
     }
-    // str is a char
-    if (std::isalpha(str[0]))
-    {
-        print_char(str);
-        return ;
-    }
-    print_value(literal);
+    print_value(literal, str);
 }
 
-void    print_value( double literal) {
+void    print_value( double literal, std::string str) {
 
     char c = static_cast<char>(literal);
     int i = static_cast<int>(literal);
@@ -85,7 +88,7 @@ void    print_value( double literal) {
     //char
     if (i > 32 && i < 127)
         std::cout << "char: '" << c << "'" << std::endl;
-    else if (i > 127 || (f > std::numeric_limits<int>::max() || f < std::numeric_limits<int>::min()))
+    else if (i > 127 || (f > std::numeric_limits<int>::max() || f < std::numeric_limits<int>::min()) || i < 0)
         std::cout << "char: impossible" << std::endl;
     else
         std::cout << "char: Non-displayable" << std::endl;
@@ -97,14 +100,21 @@ void    print_value( double literal) {
         std::cout << "int: " << i << std::endl;
 
     //float
-    if (literal > std::numeric_limits<float>::max() || literal < std::numeric_limits<float>::min())
-        std::cout << "float: impossible" << std::endl;
+    if (literal > std::numeric_limits<float>::max())
+        std::cout << "float: +inff" << std::endl;
+    else if (literal < -std::numeric_limits<float>::max())
+        std::cout << "float: -inff" << std::endl;
     else
         std::cout << "float: " << std::fixed << std::setprecision(1) << f << "f" << std::endl;
     
     //double
     if (errno == ERANGE)
-        std::cout << "double: impossible" << std::endl;
+    {
+        if (str[0] == '-')
+            std::cout << "double: -inf" << std::endl;
+        else
+            std::cout << "double: +inf" << std::endl;
+    }
     else
         std::cout << "double: " << std::fixed << std::setprecision(1) << literal << std::endl;
 }

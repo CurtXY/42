@@ -14,12 +14,17 @@
 # define SPAN_HPP
 
 #include <vector>
+#include <stdexcept>
+#include <iostream>
+#include <algorithm>
 
 class Span {
 
     private:
 
         std::vector<int> _span;
+        unsigned int _max_size;
+        unsigned int _curr_size;
 
     public:
     
@@ -28,9 +33,12 @@ class Span {
         Span & operator=( Span const & other);
         ~Span();
 
+        Span( unsigned int size);
+    
         void addNumber( int num);
-        int shortestSpan() const;
-        int longestSpan() const;
+        void addRange( std::vector<int>::iterator begin, std::vector<int>::iterator end);
+        int shortestSpan();
+        int longestSpan();
 };
 
 #endif

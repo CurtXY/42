@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/21 09:48:03 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/04/21 12:13:43 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/04/22 11:41:16 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,17 +15,40 @@
 #include <map>
 #include <string>
 #include <cstdlib>
+#include <stdexcept>
+#include <iomanip>
 
 void check_input_date(std::string& date) {
-    std::string year = date.substr(0, 4);
-    for (int i = 0; i < 4; i) {
-        if (!std::isdigit(year[i])) {
-            std::cout << "Error: bad input => " << date << std::endl;
+    
+    struct tm tm;
+    if (!strptime(date.c_str(), "%F", &tm)) {
+        std::cout << "Error: bad input => " << date << std::endl;
+        throw std::exception();
+    }
+}
+
+void check_input_value(std::string& value) {
+    double i_value = std::strtod(value.c_str(), NULL);
+    if (i_value < 0) {
+        std::cout << "Error: not a positive number." << std::endl;
+        throw std::exception();
+    }
+    else if (i_value > 1000) {
+        std::cout << "Error: number is too large." << std::endl;
+        throw std::exception();
+    }
+}
+
+void find_data_value(std::map<std::string, float> database, std::string date, float value) {
+    std::map<std::string, float>::iterator it;
+    for (it = database.begin(); it != database.end(); it++) {
+        if (date.compare(it->first) <= 0) {
+            if (date.compare(it->first) < 0)
+                (--it);
+            std::cout << date << " => " << value << " = " << value * it->second << std::endl;
             return;
         }
     }
-    std::string month = date.substr(5, 2);
-    
 }
 
 int main(int argc, char**argv) {
@@ -58,10 +81,16 @@ int main(int argc, char**argv) {
     }
 
     while (std::getline(input, line)) {
-        std::string date = line.substr(0, 10);
-        // check date
-        check_input_date(date);
-        
+        try {
+            std::string date = line.substr(0, 10);
+            // check date
+            check_input_date(date);
+            // find the date in data
+            std::string value = line.substr(13);
+            check_input_value(value);
+            find_data_value(database, date, static_cast<float>(std::strtod(value.c_str(), NULL)));
+        }
+        catch (std::exception& e) {}
     }
     
     return (0);

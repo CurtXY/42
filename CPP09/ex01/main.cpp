@@ -66,19 +66,22 @@ void resolve_rpn(std::stack<int>& rpn, std::string expr) {
             for (int j = 0; j < 4 ; j++) {
                 if (list[j] == expr[i]) {
                     funcptr[j](second, first);
-                    std::cout << second << std::endl;
+                    //std::cout << second << std::endl;
                 }
             }
         }
         else
             throw std::exception();
     }
+    if (rpn.size() > 1)
+        throw std::exception();
 }
 
 int main(int argc, char**argv) {
     
     if (argc != 2) {
         std::cout << "This program takes one argument : an inverted Polish mathematical expression" << std::endl;
+        return (1);
     }
     
     std::string expr = static_cast<std::string>(argv[1]); 
@@ -89,6 +92,7 @@ int main(int argc, char**argv) {
     }
     catch (std::exception& e) {
         std::cout << "Error" << std::endl;
+        return (1);
     }
     //go through the string and add numbers to the stack or do the operation
 
@@ -96,8 +100,10 @@ int main(int argc, char**argv) {
         std::stack<int> rpn;
 
         resolve_rpn(rpn, expr);
+        std::cout << rpn.top() << std::endl;
     }
     catch (std::exception& e) {
         std::cout << "Error" << std::endl;
+        return (1);
     }
 }

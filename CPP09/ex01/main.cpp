@@ -27,6 +27,8 @@ void multiply(int& left, int& right) {
 }
 
 void divide(int& left, int& right) {
+    if (right == 0)
+        throw std::runtime_error("Division by 0 impossible");
     left /= right;    
 }
 
@@ -101,6 +103,10 @@ int main(int argc, char**argv) {
 
         resolve_rpn(rpn, expr);
         std::cout << rpn.top() << std::endl;
+    }
+    catch (std::runtime_error& e) {
+        std::cout << e.what() << std::endl;
+        return (1);
     }
     catch (std::exception& e) {
         std::cout << "Error" << std::endl;

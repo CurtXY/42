@@ -2,7 +2,7 @@ NAME	= PmergeMe
 CC		= g++
 CFLAGS	= -Wall -Werror -Wextra -std=c++98 -g
 
-SRCS	= main.cpp
+SRCS	= main.cpp PmergeMe.cpp
 
 OBJS	= $(SRCS:%.cpp=%.o)
 

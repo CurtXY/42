@@ -33,6 +33,9 @@ std::vector<int> make_order_vector(unsigned int pend_size) {
     std::vector<int> order;
     unsigned int last = 1;
 
+    if (pend_size == 0)
+        return (order);
+
     int n = 3;
     while (n) {
         unsigned int curr = jacobsthal(n);
@@ -46,6 +49,23 @@ std::vector<int> make_order_vector(unsigned int pend_size) {
         n++;
     }
     return (order);
+}
+
+std::vector<int>::iterator binary_insertion(std::vector<int> &chain, int value, int low_index, int high_index) {
+    
+    int mid_index = (high_index + low_index) / 2;
+
+    if (high_index <= low_index) {
+        std::vector<int>::iterator low_bound;
+        if (value > chain[low_index])
+            low_bound = std::upper_bound(chain.begin(), chain.end(), chain[low_index]);
+        else
+            low_bound = std::lower_bound(chain.begin(), chain.end(), chain[low_index]);
+        return (low_bound);
+    }
+    if (value > chain[mid_index])
+        return binary_insertion(chain, value, mid_index + 1, high_index);
+    return binary_insertion(chain, value, low_index, mid_index - 1);
 }
 
 std::vector<int> FJ_algo(std::vector<int> my_vector) {
@@ -84,8 +104,10 @@ std::vector<int> FJ_algo(std::vector<int> my_vector) {
 
     std::vector<int> pend;
 
-    if (pairs.size() > 1)
-        pend = make_pend(pairs_sorted);
+    pend = make_pend(pairs_sorted);
+
+    if (odd)
+        pend.push_back(odd);
     
     std::vector<int> J = make_order_vector(pend.size());
     
@@ -93,14 +115,16 @@ std::vector<int> FJ_algo(std::vector<int> my_vector) {
 
     for (unsigned int i = 0; i < J.size(); i++) {
         int index = J[i] - 1;
-        std::vector<int>::iterator chain_bound = std::lower_bound(chain.begin(), chain.end(), pairs_sorted[index].first);
-        std::vector<int>::iterator chain_pos = std::lower_bound(chain.begin(), chain_bound, pend[index]);
+        std::vector<int>::iterator chain_pos;
+        std::vector<int>::iterator chain_bound;
+        if (pend[index] == odd) {        
+            chain_pos = binary_insertion(chain, pend[index], 0, chain.size() - 1);
+        }
+        else {
+            chain_bound = std::lower_bound(chain.begin(), chain.end(), pairs_sorted[index].first);      
+            chain_pos = binary_insertion(chain, pend[index], 0, std::distance(chain.begin(), chain_bound) - 1);
+        }
         chain.insert(chain_pos, pend[index]);
-    }
-
-    if (odd) {
-        std::vector<int>::iterator odd_bound = std::lower_bound(chain.begin(), chain.end(), odd);
-        chain.insert(odd_bound, odd);
     }
 
     return (chain);

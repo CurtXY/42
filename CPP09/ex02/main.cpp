@@ -64,17 +64,35 @@ std::deque<int> make_order_deque(unsigned int pend_size) {
     int n = 3;
     while (n) {
         unsigned int curr = jacobsthal(n);
-        if (curr > pend_size) {
+        if (curr > pend_size)
             curr = pend_size;
-        }
-        for (unsigned int k = curr; k > last; k--)
-            order.push_back(k);
+        for (unsigned int i = curr; i > last; i--)
+            order.push_back(i);
         last = curr;
         if (curr == pend_size)
             break;
         n++;
     }
     return (order);
+}
+
+std::deque<int>::iterator binary_insertion(std::deque<int> &chain, int value, int low_index, int high_index) {
+    
+    int mid_index = (high_index + low_index) / 2;
+
+    if (high_index <= low_index) {
+        std::deque<int>::iterator low_bound;
+        comparaison++;
+        if (value > chain[low_index])
+            low_bound = std::upper_bound(chain.begin(), chain.end(), chain[low_index]);
+        else
+            low_bound = std::lower_bound(chain.begin(), chain.end(), chain[low_index]);
+        return (low_bound);
+    }
+    comparaison++;
+    if (value > chain[mid_index])
+        return binary_insertion(chain, value, mid_index + 1, high_index);
+    return binary_insertion(chain, value, low_index, mid_index - 1);
 }
 
 std::deque<int> FJ_algo(std::deque<int> my_deque) {
@@ -113,9 +131,11 @@ std::deque<int> FJ_algo(std::deque<int> my_deque) {
     }
 
     std::deque<int> pend;
+    
+    pend = make_pend(pairs_sorted);
 
-    if (pairs.size() > 1)
-        pend = make_pend(pairs_sorted);
+    if (odd)
+        pend.push_back(odd);
     
     std::deque<int> J = make_order_deque(pend.size());
     
@@ -123,18 +143,16 @@ std::deque<int> FJ_algo(std::deque<int> my_deque) {
 
     for (unsigned int i = 0; i < J.size(); i++) {
         int index = J[i] - 1;
-        std::deque<int>::iterator chain_bound = std::lower_bound(chain.begin(), chain.end(), pairs_sorted[index].first);
-        std::deque<int>::iterator chain_pos = std::lower_bound(chain.begin(), chain_bound, pend[index]);
-        int range = std::distance(chain.begin(), chain_pos);
-        comparaison += (int)std::ceil(std::log(range + 1) / log(2));
+        std::deque<int>::iterator chain_pos;
+        std::deque<int>::iterator chain_bound;
+        if (pend[index] == odd) {
+            chain_pos = binary_insertion(chain, pend[index], 0, chain.size() - 1);
+        }
+        else {
+            chain_bound = std::lower_bound(chain.begin(), chain.end(), pairs_sorted[index].first);      
+            chain_pos = binary_insertion(chain, pend[index], 0, std::distance(chain.begin(), chain_bound) - 1);
+        }
         chain.insert(chain_pos, pend[index]);
-    }
-
-    if (odd) {
-        std::deque<int>::iterator odd_bound = std::lower_bound(chain.begin(), chain.end(), odd);
-        int range = std::distance(chain.begin(), odd_bound);
-        comparaison += (int)std::ceil(std::log(range + 1) / std::log(2));
-        chain.insert(odd_bound, odd);
     }
 
     return (chain);
@@ -146,6 +164,11 @@ int main(int argc, char** argv) {
     std::vector<int> my_vector;
     clock_t start;
     clock_t end;
+
+    if (argc == 1) {
+        std::cout << "This program takes as arguments a sequence of positive integer" << std::endl;
+        return (1);
+    }
 
     for (int i = 1 ; i < argc; i++) {
         int nb = std::atoi(argv[i]);
@@ -180,7 +203,29 @@ int main(int argc, char** argv) {
     std::cout << "Time to process a range of " << argc - 1 << " elements with std::vector : " << std::fixed << exec_t << " seconds" << std::endl;
     
     std::cout << "Number of comparisons: " << comparaison << " | " << F(argc - 1) << std::endl;
-    //std::cout << "Number of comparisons: " << comparaison << std::endl;
-    //std::cout << "Sorted: " << std::is_sorted(my_deque.begin(), my_deque.end()) << std::endl;
+
+    for (unsigned int i = 1; i < my_deque.size(); i++) {
+        if (my_deque[i - 1] > my_deque[i]){
+            std::cout << "my_deque not sorted" << std::endl;
+            return (1);
+        }
+    }
+    if (static_cast<int>(my_deque.size()) != argc - 1) {
+        std::cout << "Bah vous etes ou ?" << std::endl;
+        return (1);
+    }
+
+    for (unsigned int i = 1; i < my_vector.size(); i++) {
+        if (my_vector[i - 1] > my_vector[i]){
+            std::cout << "my_vector not sorted" << std::endl;
+            return (1);
+        }
+    }
+    if (static_cast<int>(my_vector.size()) != argc - 1) {
+        std::cout << "Bah vous etes ou ?" << std::endl;
+        return (1);
+    }
+
+    std::cout << "Sorted !" << std::endl;
     return (0);
 }

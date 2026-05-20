@@ -1,8 +1,8 @@
 NAME	= btc
-CC		= g++
-CFLAGS	= -Wall -Werror -Wextra -std=c++98 -g
+CC		= c++
+CFLAGS	= -Wall -Werror -Wextra -std=c++98
 
-SRCS	= main.cpp
+SRCS	= main.cpp BitcoinExchange.cpp
 
 OBJS	= $(SRCS:%.cpp=%.o)
 

@@ -6,13 +6,15 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/13 14:38:06 by strieste          #+#    #+#             */
-/*   Updated: 2026/05/26 15:02:52 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/05/28 14:45:12 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../header/Server.hpp"
 #include <iostream>
 #include <fstream>
+#include "../header/Request.hpp"
+#include "../header/Response.hpp"
 
 /*	Linux version	*/
 /*	Default constructor no Config File	*/
@@ -106,25 +108,13 @@ void Server::StartServer()
 					}
 					else {
 					std::cout << "###	Client Message:	###\n" << std::endl;
-					parseRequest(buff);
+					Request req(buff);
 					std::cout << "###	End client message	###\n" << std::endl;
-					struct stat sendClient;
-					stat("index.html", &sendClient);
-					std::cout << sendClient.st_size << std::endl;
-					std::string response = "HTTP/1.1 200 OK\r\nContent-Type:text/html\r\nContent-Length:405";
-					response.append("\r\n\r\n");
-					std::ifstream ifs;
-					ifs.open("index.html");
-					if (ifs.is_open()) {
-						std::cout << "All good" << std::endl;
-					}
-					std::string line;
-					while (std::getline(ifs, line)) {
-						response.append(line);
-						response.append("\n");					
-					}
+
+					Response rep(req);
+					std::string response = rep.printResponse();
 					write(changeList[i].data.fd, response.c_str(), response.size());
-					//write(changeList[i].data.fd, "HTTP/1.1 200 OK\r\nContent-Length:13\r\n\r\nHello, world!", 52);
+					std::cout << "###  Server Message: ###\n\n" << response << "\n###  End server message ###\n" << std::endl;
 				}
 			}
 			NbRequest++;

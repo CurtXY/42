@@ -18,41 +18,70 @@ Response& Response::operator=(const Response& other) {
 
 Response::~Response() {}
 
-Response::Response( Request& req) {
-    // check if Request._path exists
-    std::string path = req.getPath();
+Response::Response( Request& req, ConfigServer& config) {
+    //POST method
     if (req.getMethod() == "POST") {
-        std::cout << "ca va POST ou quoi ?" << std::endl;
-        path = "data/" + path;
-        std::ofstream ofs(path.c_str());
-        _body = req.getBody();
-        ofs << _body;
-        _status = "HTTP/1.1 200 OK\r\n";
+        postResponse(req, config);
         return;
     }
+    //DELETE method
     else if (req.getMethod() == "DELETE") {
-        std::cout << "Jure tu veux DELETE ca ?" << std::endl;
-        //check if path/file is removable or not --> config
-        if (remove(path.c_str())) {
-            std::cout << "could not delete" << std::endl;
-        }
-        _status = "HTTP/1.1 200 OK\r\n";
+        deleteResponse(req, config);
         return;
     }
-    if (path == "") {
+    //GET method
+    else if (req.getMethod() == "GET") {
+        getResponse(req, config);
+        return;
+    }
+    //OTHERS
+    else {}
+}
+
+void Response::getResponse(Request& req, ConfigServer& config) {
+    std::string path = req.getPath();
+    // std::cout << path << std::endl;
+
+    int index_location;
+    if (path != "/") {
+        int index = path.find_first_of('/', 1);
+        std::string loc_path = path.substr(0, index);
+        std::cout << loc_path << std::endl;
+        index_location = config.FindLocationPath(loc_path);
+    }
+    else {
+        std::string l_path = config.GetRoot() + path;
+        index_location = config.FindLocationPath(l_path);
+    }
+
+    if (index_location < 0) {
+        std::cout << "haha" << std::endl;
+        sendError(404, config);
+        return;
+    }
+    else if (config.GetConfigLocation(index_location).GetBoolGet() != 1) {
+        //Error 405 method not allowed
+        return ;
+    }
+
+    if (path == "/") {
+        std::string f_path = config.GetRoot() + "/" + config.GetIndex();
+        std::cout << f_path << std::endl;
         _status = "HTTP/1.1 200 OK\r\n";
         std::pair<std::string, std::string> type("Content-Type:", "text/html");
         struct stat sb;
-        stat("index.html", &sb);
+        stat(f_path.c_str(), &sb);
         std::pair<std::string, std::string> length("Content-Length:", return_file_length(sb.st_size));
         _headers.insert(type);
         _headers.insert(length);
-        _body = extract_file("index.html");
+        _body = extract_file(f_path);
     }
     else {
+        std::string f_path = config.GetRoot() + path;
+        std::cout << f_path << std::endl;
         struct stat sb;
-        if (stat(path.c_str(), &sb) != 0) {
-            sendError("404");
+        if (stat(f_path.c_str(), &sb) != 0) {
+            sendError(404, config);
             return;
         }
         _status = "HTTP/1.1 200 OK\r\n";
@@ -60,8 +89,40 @@ Response::Response( Request& req) {
         std::pair<std::string, std::string> length("Content-Length:", return_file_length(sb.st_size));
         _headers.insert(type);
         _headers.insert(length);
-        _body = extract_file(path.c_str());
+        _body = extract_file(f_path.c_str());
     }
+}
+
+void Response::postResponse(Request& req, ConfigServer& config) {
+    std::string path = req.getPath();
+    int index = path.find_first_of('/', 1);
+    std::string loc_path = path.substr(0, index);
+    std::cout << loc_path << std::endl;
+    int index_location = config.FindLocationPath(loc_path);
+    if (config.GetConfigLocation(index_location).GetBoolPost() != 1) {
+        //Error 405 method not allowed
+        return ;
+    }
+    // get upload path form config location
+    std::ofstream ofs(path.c_str());
+    _body = req.getBody();
+    ofs << _body;
+    _status = "HTTP/1.1 200 OK\r\n";
+}
+
+void Response::deleteResponse(Request& req, ConfigServer& config) {
+    std::string path = req.getPath();
+    std::cout << path << std::endl;
+    int index_location = config.FindLocationPath(path);
+    if (config.GetConfigLocation(index_location).GetBoolDelete() != 1) {
+        //Error 405 method not allowed
+        return ;
+    }
+    //check if path/file is removable or not --> config
+    if (remove(path.c_str())) {
+        std::cout << "could not delete" << std::endl;
+    }
+    _status = "HTTP/1.1 200 OK\r\n";
 }
 
 std::string Response::getStatus(void) const {
@@ -84,16 +145,27 @@ std::string Response::printResponse(void) {
     return (response);
 }
 
-void Response::sendError(const char *status) {
-    std::cout << status << std::endl;
-    _status = "HTTP/1.1 404 Not Found\r\n";
+void Response::sendError(int status, ConfigServer& config) {
+    std::string err_file;
+    switch (status) {
+        
+        case 404:
+            err_file = config.GetErrorPages(status);
+            std::cout << err_file << std::endl;
+            _status = "HTTP/1.1 404 Not Found\r\n";
+            break ;
+        
+        default:
+            std::cout << "Error" << std::endl;
+            break;
+    }
     struct stat sb;
-    stat("404.html", &sb);
+    stat(err_file.c_str(), &sb);
     std::pair<std::string, std::string> type("Content-Type:", "text/html");
     std::pair<std::string, std::string> length("Content-Length:", return_file_length(sb.st_size));
     _headers.insert(type);
     _headers.insert(length);
-    _body = extract_file("404.html");
+    _body = extract_file(err_file);
 }
 
 std::string extract_file(std::string filename) {

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: strieste <strieste@student.42.ch>          +#+  +:+       +#+        */
+/*   By: seully <seully@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/26 13:12:35 by strieste          #+#    #+#             */
-/*   Updated: 2026/05/26 13:14:57 by strieste         ###   ########.fr       */
+/*   Updated: 2026/06/02 17:45:38 by seully           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,13 @@
 Client::Client()
 {
 	_fd = -1;
+	_indexConfigServer = -1;
+	return ;
+}
+
+Client::Client(int fd)
+{
+	_fd = fd;
 	return ;
 }
 
@@ -34,11 +41,37 @@ Client&	Client::operator=(Client const &copy)
 	return (*this);
 }
 
+void	Client::SetIndexConfigServer(int index)
+{
+	_indexConfigServer = index;
+	return ;
+}
+
+int	Client::GetIndexConfigClient()
+{ return (_indexConfigServer); }
+
 int	Client::GetFd()
 { return (_fd); }
 
 void	Client::SetFd(int fd)
 {
 	_fd = fd;
+	return ;
+}
+void	Client::SetIdClient(int id)
+{
+	_idClient = id;
+	return ;
+}
+
+int	Client::GetIdClient( void )
+{ return (_idClient); }
+
+int Client::GetFdConfigServer( void )
+{ return (_fdConfigServer); }
+
+void Client::SetFdConfigServer( int fd)
+{
+	_fdConfigServer = fd;
 	return ;
 }

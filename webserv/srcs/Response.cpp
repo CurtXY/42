@@ -94,16 +94,50 @@ void Response::postResponse(Request& req, ConfigServer& config) {
     ConfigLocation loc = config.GetConfigLocation(index_location);
     std::string upload_path = loc.GetUpload();
     std::cout << upload_path << std::endl;
-    int index_file = path.find_last_of('/');
-    std::string filename = path.substr(index_file);
-    std::string f_path = upload_path + filename;
+
+    //req check Content-type
+
+    std::map<std::string, std::string> req_head = req.getHeaders();
+    std::map<std::string, std::string>::iterator c_type = req_head.find("Content-Type");
+    
+    if (c_type->second.find("multipart/form-data") == std::string::npos)
+        return ; //Error
+    std::string delimiter = c_type->second.substr(c_type->second.find("boundary=") + 9);
+    std::cout << delimiter << std::endl;
+
+    //std::cout << req.getBody() << std::endl;
+
+    std::string req_body = req.getBody();
+
+    if (req_body.find("--" + delimiter) == std::string::npos)
+        return ;//error
+
+    size_t line_start = req_body.find("Content-Disposition");
+    std::string line = req_body.substr(line_start + 21, req_body.find("\n", line_start) - (line_start + 21));
+    std::stringstream ss(line);
+    std::string file;
+    std::vector<std::string> v;
+
+    while(std::getline(ss, file, ' ')) {
+        v.push_back(file);
+    }
+    for (size_t i = 0; i < v.size(); i++) {
+        ClearSpace(v[i]);
+        if (v[i].find("filename=\"") != std::string::npos)
+            file = v[i].substr(v[i].find('=') + 2 , (v[i].size() - 2) - (v[i].find('=') + 2));
+    }
+
+    std::cout << file << std::endl;
+
+    //upload file
+    std::string f_path = upload_path + "/" + file;
     //write inside new file ?
     std::ofstream ofs(f_path.c_str());
     _body = req.getBody();
     ofs << _body;
     _status = "HTTP/1.1 201 Created\r\n";
     std::pair<std::string, std::string> type("Content-Type:", "*/*");
-    std::pair<std::string, std::string> location("Location:", "http://localhost:8080/uploads/haha.txt");
+    std::pair<std::string, std::string> location("Location:", "http://localhost:8080/uploads/" + file);
     _headers.insert(type);
     _headers.insert(location); //correct location ?
 }

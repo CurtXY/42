@@ -35,7 +35,23 @@ Response::Response( Request& req, ConfigServer& config) {
         return;
     }
     //OTHERS
-    else {}
+    else {
+        sendError(405, config);
+        // Bad request 400 ou Method not allowed 405 ?
+    }
+}
+
+void Response::sendRedir(std::string path, ConfigServer& config, ConfigLocation& loc) {
+    std::string redir = loc.GetRedir();
+    _status = "HTTP/1.1 301 Moved Permanently\r\n";
+    std::ostringstream port;
+    port << config.GetPort();
+    size_t filePos = path.find('/', 1);
+    std::string file = "";
+    if (filePos != std::string::npos)
+        file = path.substr(filePos);
+    _headers.insert(std::make_pair("Location: ", "http://" + config.GetServerName() + ":" + port.str() + redir + file));
+    _headers.insert(std::make_pair("Content-Length:", "0"));
 }
 
 void Response::getResponse(Request& req, ConfigServer& config) {
@@ -46,6 +62,10 @@ void Response::getResponse(Request& req, ConfigServer& config) {
     if (index_location < 0) {
         sendError(404, config);
         return;
+    }
+    else if (config.GetConfigLocation(index_location).GetRedir() != "") {
+        sendRedir(path, config, config.GetConfigLocation(index_location));
+        return ;
     }
     else if (config.GetConfigLocation(index_location).GetBoolGet() != 1) {
         sendError(405, config);
@@ -61,8 +81,13 @@ void Response::getResponse(Request& req, ConfigServer& config) {
         std::string f_path = root + path;
         struct stat sb;
         if (stat(f_path.c_str(), &sb) != 0 || S_ISDIR(sb.st_mode)) {
-            if (loc.GetAutoIndex())
-                sendIndex(config);
+            if (loc.GetAutoIndex()) {
+                autoIndex(config, loc);
+                // sendIndex(config);
+            }
+            else if (loc.Getindex() != "") {
+                sendLocIndex(config, loc);
+            }
             else
                 sendError(404, config);
             return;
@@ -76,42 +101,34 @@ void Response::getResponse(Request& req, ConfigServer& config) {
     }
 }
 
-void Response::postResponse(Request& req, ConfigServer& config) {
-    std::string path = req.getPath();
-    std::cout << path << std::endl;
-    int index_location = loc_index(path, config);
+void Response::sendLocIndex(ConfigServer& config, ConfigLocation& loc) {
+    std::string f_path = loc.GetRoot() + loc.GetPath() + "/" + loc.Getindex();
+    std::cout << f_path << std::endl;
 
-    if (index_location < 0) {
+    struct stat sb;
+    if (stat(f_path.c_str(), &sb) != 0) {
         sendError(404, config);
-        return;
-    }
-    else if (config.GetConfigLocation(index_location).GetBoolPost() != 1) {
-        sendError(405, config);
         return ;
     }
-    // get upload path form config location
+    _status = "HTTP/1.1 200 OK\r\n";
+    std::pair<std::string, std::string> type("Content-Type:", "*/*");
+    std::pair<std::string, std::string> length("Content-Length:", return_file_length(sb.st_size));
+    _headers.insert(type);
+    _headers.insert(length);
+    _body = extract_file(f_path);
+}
 
-    ConfigLocation loc = config.GetConfigLocation(index_location);
-    std::string upload_path = loc.GetUpload();
-    std::cout << upload_path << std::endl;
-
-    //req check Content-type
-
-    std::map<std::string, std::string> req_head = req.getHeaders();
-    std::map<std::string, std::string>::iterator c_type = req_head.find("Content-Type");
-    
-    if (c_type->second.find("multipart/form-data") == std::string::npos)
-        return ; //Error
+void Response::multipart(std::map<std::string, std::string>::iterator c_type, Request& req, ConfigServer& config, std::string upload_path) {
     std::string delimiter = c_type->second.substr(c_type->second.find("boundary=") + 9);
-    std::cout << delimiter << std::endl;
 
-    //std::cout << req.getBody() << std::endl;
+    std::cout << delimiter << std::endl;
 
     std::string req_body = req.getBody();
 
     if (req_body.find("--" + delimiter) == std::string::npos)
         return ;//error
 
+    //get filename
     size_t line_start = req_body.find("Content-Disposition");
     std::string line = req_body.substr(line_start + 21, req_body.find("\n", line_start) - (line_start + 21));
     std::stringstream ss(line);
@@ -126,44 +143,179 @@ void Response::postResponse(Request& req, ConfigServer& config) {
         if (v[i].find("filename=\"") != std::string::npos)
             file = v[i].substr(v[i].find('=') + 2 , (v[i].size() - 2) - (v[i].find('=') + 2));
     }
-
-    std::cout << file << std::endl;
-
-    //upload file
+    //create file with filename
     std::string f_path = upload_path + "/" + file;
-    //write inside new file ?
+    
+    struct stat sb;
+    if (stat(f_path.c_str(), &sb) == 0) {
+        std::cout << "a file with this name already exists" << std::endl;
+        sendError(409, config);
+        return ;
+    }
+
     std::ofstream ofs(f_path.c_str());
+    
+    size_t body_pos = req_body.find("\r\n\r\n", req_body.find("--" + delimiter));
+    std::string file_body = req_body.substr(body_pos + 4, (req_body.size()) - (req_body.size() - req_body.find(delimiter + "--") + body_pos + 6));
+    _body = file_body;
+    ofs << _body;
+    _status = "HTTP/1.1 201 Created\r\n";
+    std::pair<std::string, std::string> type("Content-Type:", "*/*");
+    stat(f_path.c_str(), &sb);
+    std::pair<std::string, std::string> length("Content-Length:", return_file_length(sb.st_size));
+    _headers.insert(type);
+    _headers.insert(length);
+}
+// mettre dans utils 
+std::string generateTimestamp() {
+    std::ostringstream time;
+    time << std::time(NULL);
+    return (time.str());
+}
+
+void Response::octetStream(Request& req, ConfigServer& config, std::string upload_path) {
+    std::string file = generateTimestamp();
+    std::string f_path = upload_path + "/" + file;
+    
+    struct stat sb;
+    if (stat(f_path.c_str(), &sb) == 0) {
+        std::cout << "a file with this name already exists" << std::endl;
+        sendError(409, config);
+        return ;
+    }
+
+    std::ofstream ofs(f_path.c_str());
+    
     _body = req.getBody();
     ofs << _body;
     _status = "HTTP/1.1 201 Created\r\n";
     std::pair<std::string, std::string> type("Content-Type:", "*/*");
-    std::pair<std::string, std::string> location("Location:", "http://localhost:8080/uploads/" + file);
+    stat(f_path.c_str(), &sb);
+    std::pair<std::string, std::string> length("Content-Length:", return_file_length(sb.st_size));
     _headers.insert(type);
-    _headers.insert(location); //correct location ?
+    _headers.insert(length);
+}
+
+void Response::postResponse(Request& req, ConfigServer& config) {
+    std::string path = req.getPath();
+
+    int index_location = loc_index(path, config);
+
+    if (index_location < 0) {
+        sendError(404, config);
+        return;
+    }
+    else if (config.GetConfigLocation(index_location).GetBoolPost() != 1) {
+        sendError(405, config);
+        return ;
+    }
+
+    ConfigLocation loc = config.GetConfigLocation(index_location);
+    std::string upload_path = loc.GetUpload();
+
+    std::map<std::string, std::string> req_head = req.getHeaders();
+    std::map<std::string, std::string>::iterator c_type = req_head.find("Content-Type");
+    
+    if (c_type->second.find("multipart/form-data") != std::string::npos) {
+        multipart(c_type, req, config, upload_path);
+    }
+    else if (c_type->second == "application/octet-stream") {
+        octetStream(req, config, upload_path);
+    }
+    else
+        throw std::runtime_error("415 ");
 }
 
 void Response::deleteResponse(Request& req, ConfigServer& config) {
     std::string path = req.getPath();
-    std::cout << path << std::endl;
-    int index_location = config.FindLocationPath(path);
-    if (config.GetConfigLocation(index_location).GetBoolDelete() != 1) {
-        //Error 405 method not allowed
+    
+    int index_location = loc_index(path, config);
+
+    if (index_location < 0) {
+        sendError(404, config);
+        return;
+    }
+    else if (config.GetConfigLocation(index_location).GetBoolDelete() != 1) {
+        sendError(405, config);
         return ;
     }
-    //check if path/file is removable or not --> config
-    if (remove(path.c_str())) {
-        std::cout << "could not delete" << std::endl;
+    
+    ConfigLocation loc = config.GetConfigLocation(index_location);
+    std::string root = loc.GetRoot();
+    std::string f_path = root + path;
+    if (remove(f_path.c_str())) {
+        sendError(404, config);
+        return ;
     }
+    _status = "HTTP/1.1 204 No Content\r\n";
+}
+
+
+std::string SetAutoIndexPage(std::string d_path, ConfigLocation& loc);
+
+void    Response::autoIndex(ConfigServer& config, ConfigLocation& loc)
+{
+    std::string d_path = loc.GetRoot() + loc.GetPath();
+    std::cout << d_path << std::endl;
+
+    struct stat sb;
+    if (stat(d_path.c_str(), &sb) != 0 && !S_ISDIR(sb.st_mode)) {
+        sendError(404, config);
+        return ;
+    }
+    std::string result = SetAutoIndexPage(d_path, loc);
+    if (result.empty())
+        throw (std::runtime_error("404 Error Dirread"));
+    _body = result;
     _status = "HTTP/1.1 200 OK\r\n";
+    std::pair<std::string, std::string> type("Content-Type:", "*/*");
+    std::pair<std::string, std::string> length("Content-Length:", return_file_length(_body.size()));
+    _headers.insert(type);
+    _headers.insert(length);
+}
+
+std::string SetAutoIndexPage(std::string d_path, ConfigLocation& loc)
+{
+    std::string head = "<html>\n<head>\n\t<title>Index of " + loc.GetPath() + "</title>\n<head>\n";
+    std::string topBody = "<body>\n\t<h1>Index of " + loc.GetPath() + "</h1>\n\t<hr>\n\t<pre>\n";
+    std::string endBody = "\t\t</pre>\n\t<hr>\n</body>\n</html>\n";
+    std::vector<std::string>    href;
+    DIR *dir = opendir(d_path.c_str());
+    if (dir == NULL)
+        return (std::string());
+
+    struct dirent *dp;
+    while ((dp = readdir(dir)) != NULL) {
+        std::string name = dp->d_name;
+        if (dp->d_type == DT_REG) {
+            std::string line = "\t\t<a href=\"http://localhost:8080" + loc.GetPath() +  + "/" + name + "\">" + name + "</a>\n";
+            href.push_back(line);
+        }
+        // if (dp->d_type == DT_DIR)
+            // std::cout << "DIRECTORY" << std::endl;
+        // std::cout << "LENGTH: " << dp->d_reclen << std::endl;
+    }
+    closedir(dir);
+    std::string body = head + topBody;
+    for (size_t i = 0; i < href.size(); i++) {
+        body.append(href[i]);
+    }
+    body.append(endBody);
+    std::cout << body << std::endl;
+    return (body);
 }
 
 void Response::sendIndex(ConfigServer& config) {
     std::string f_path = config.GetRoot() + "/" + config.GetIndex();
     std::cout << f_path << std::endl;
+
+    struct stat sb;
+    if (stat(f_path.c_str(), &sb) != 0) {
+        sendError(404, config);
+        return ;
+    }
     _status = "HTTP/1.1 200 OK\r\n";
     std::pair<std::string, std::string> type("Content-Type:", "*/*");
-    struct stat sb;
-    stat(f_path.c_str(), &sb);
     std::pair<std::string, std::string> length("Content-Length:", return_file_length(sb.st_size));
     _headers.insert(type);
     _headers.insert(length);
@@ -177,6 +329,10 @@ std::string Response::getStatus(void) const {
 void Response::setStatus(std::string status) {
     std::cout << status << std::endl;
     return;
+}
+
+std::string Response::getBody(void) const {
+    return (_body);
 }
 
 std::string Response::printResponse(void) {
@@ -204,6 +360,11 @@ void Response::sendError(int status, ConfigServer& config) {
             _status = "HTTP/1.1 405 Method Not Allowed\r\n";
             break;
 
+        case 409:
+            err_file = config.GetErrorPages(status);
+            _status = "HTTP/1.1 409 Conflict\r\n";
+            break;
+        
         default:
             std::cout << "Error" << std::endl;
             break;
@@ -222,6 +383,7 @@ std::string extract_file(std::string filename) {
     ifs.open(filename.c_str());
     if (!(ifs.is_open())) {
         std::cout << "Not good file extraction" << std::endl;
+        return ("NULL");
     }
     std::string body = "";
     std::string line;
@@ -230,12 +392,6 @@ std::string extract_file(std::string filename) {
         body.append("\n");					
     }
     return (body);
-}
-
-std::string return_file_length(size_t length) {
-    std::ostringstream len;
-    len << length;
-    return (len.str());
 }
 
 int loc_index(std::string path, ConfigServer& config) {

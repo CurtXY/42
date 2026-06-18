@@ -10,6 +10,7 @@ server {
     error_page 404 ./var/www/errors/404.html;
     error_page 500 ./var/www/errors/500.html;
     error_page 403 ./var/www/errors/403.html;
+    error_page 409 ./var/www/errors/409.html;
 
     location / {
         methods GET;
@@ -29,16 +30,18 @@ server {
 
     location /old {
         methods GET;
-        redirect 301 ./var/www/new;
+        root ./var/www;
+        redirect 301 /new;
     }
 
     location /new {
         methods GET;
         root ./var/www;
-        index index.html;
+        index menu.html;
     }
 
     location /cgi-bin {
+        root ./var/www;
         methods GET POST;
         cgi .py /usr/bin/python3;
         cgi .php /usr/bin/php-cgi;
@@ -59,7 +62,7 @@ server {
         autoindex on;
 		methods GET POST DELETE;
         #index index.html;
-        redirect 301 ./var/www/new;
+        redirect 301 /new;
         #redirect 301 /new;
         root ./var/www;
         cgi .php /usr/bin/php-cgi;

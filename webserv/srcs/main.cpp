@@ -6,38 +6,37 @@
 /*   By: strieste <strieste@student.42.ch>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/12 17:15:09 by strieste          #+#    #+#             */
-/*   Updated: 2026/06/09 11:08:48 by strieste         ###   ########.fr       */
+/*   Updated: 2026/06/18 10:31:48 by strieste         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <signal.h>
 #include <iostream>
 #include <stdexcept>
+#include <signal.h>
 #include "../header/Server.hpp"
 
 void	PrintFullConfigServer(Server &server);
 
 int	main(int ac, char **av)
 {
-	(void)ac;
-	(void)av;
+	// signal(SIGINT, signalHandler);
 	try {
 		if (ac > 2)
 			throw (std::invalid_argument("Error: Too many arguments."));
 		Server server(ac, av);
-		std::cout << server.GetNumberConfig() << std::endl;
-
-		// PrintFullConfigServer(server);
-
 		server.StartServer();
 	}
 	catch(const std::exception& e) {
 		std::cerr << RED << e.what() << RESET << std::endl;
+		std::cout << GREEN << "###	FINISH	###" << RESET << std::endl;
 		return (1);
 	}
 	std::cout << GREEN << "###	FINISH	###" << RESET << std::endl;
 	return (0);
 }
+
+
 
 void	PrintFullConfigServer(Server &server)
 {

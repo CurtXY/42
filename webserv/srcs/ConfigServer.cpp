@@ -6,7 +6,7 @@
 /*   By: strieste <strieste@student.42.ch>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/26 08:36:43 by strieste          #+#    #+#             */
-/*   Updated: 2026/06/09 14:25:23 by strieste         ###   ########.fr       */
+/*   Updated: 2026/06/18 15:32:20 by strieste         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,9 +24,9 @@ static void	FillConfigLocation(ConfigLocation &config, std::vector<std::string> 
 ConfigServer::ConfigServer()
 {
 	struct stat	st;
-	_port = 8080;
+	_port = -1;
 	_socket = -1;
-	_maxBodySize = 1048576;
+	_maxBodySize = -1;
 	
 	if (stat("./var/www", &st) != 0)
 		throw (std::invalid_argument("Error: Invalid path : ./var/www"));
@@ -52,6 +52,22 @@ ConfigServer::ConfigServer()
 	if (stat("./var/www/errors/404.html", &st) != 0)
 		throw (std::invalid_argument("Error: Invalid path : ./var/www/errors/404.html"));
 	_errorPages.insert(std::pair<int, std::string>(404, "./var/www/errors/404.html"));
+
+	if (stat("./var/www/errors/405.html", &st) != 0)
+		throw (std::invalid_argument("Error: Invalid path : ./var/www/errors/405.html"));
+	_errorPages.insert(std::pair<int, std::string>(405, "./var/www/errors/405.html"));
+
+	if (stat("./var/www/errors/409.html", &st) != 0)
+		throw (std::invalid_argument("Error: Invalid path : ./var/www/errors/409.html"));
+	_errorPages.insert(std::pair<int, std::string>(409, "./var/www/errors/409.html"));
+
+	if (stat("./var/www/errors/413.html", &st) != 0)
+		throw (std::invalid_argument("Error: Invalid path : ./var/www/errors/413.html"));
+	_errorPages.insert(std::pair<int, std::string>(413, "./var/www/errors/413.html"));
+
+	if (stat("./var/www/errors/415.html", &st) != 0)
+		throw (std::invalid_argument("Error: Invalid path : ./var/www/errors/415.html"));
+	_errorPages.insert(std::pair<int, std::string>(415, "./var/www/errors/415.html"));
 
 	if (stat("./var/www/errors/500.html", &st) != 0)
 		throw (std::invalid_argument("Error: Invalid path : ./var/www/errors/500.html"));
@@ -349,6 +365,15 @@ void	ConfigServer::SetConfigLocation(ConfigLocation const &config)
 	return ;
 }
 
+void	ConfigServer::SetPortStr(std::string port)
+{
+	_portStr = port;
+	return ;
+}
+
+std::string	ConfigServer::GetPortStr( void )
+{ return (_portStr); }
+
 void	ConfigServer::SetConfigServer(std::string &str, char iD)
 {
 	size_t	start = str.find_first_of(" \t");
@@ -368,6 +393,7 @@ void	ConfigServer::SetConfigServer(std::string &str, char iD)
 			if (*endptr != '\0' || port < 0 || port > 65535)
 				throw (std::invalid_argument("Error: Invalid port value: " + value));
 			SetPort(port);
+			SetPortStr(value);
 			break ;
 		}
 		case 'S':
@@ -382,7 +408,7 @@ void	ConfigServer::SetConfigServer(std::string &str, char iD)
 		case 'C': {
 			char *endptr;
 			long size = std::strtol(value.c_str(), &endptr, 10);
-			if (*endptr != '\0' || size < 0)
+			if (*endptr != '\0' || size < 0 || size > 2147483647)
 				throw (std::invalid_argument("Error: Invalid port value: " + value));
 			SetMaxBodySize(size);
 			break ;
@@ -446,7 +472,7 @@ static void	ServerPart(std::vector<std::string> &serverBloc, ConfigServer &confi
 			case 's':
 				break ;
 			default:
-				throw (std::invalid_argument("Error: Invalide syntax line: " + serverBloc[i]));
+				throw (std::invalid_argument("Error: Invalid syntax line: " + serverBloc[i]));
 				break ;
 			}
 	}

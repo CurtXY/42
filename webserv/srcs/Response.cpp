@@ -1,4 +1,8 @@
 #include "../header/Response.hpp"
+#include <cstddef>
+#include <stdexcept>
+#include <string>
+#include <sys/stat.h>
 
 Response::Response() {}
 
@@ -82,7 +86,7 @@ void Response::getResponse(Request& req, ConfigServer& config) {
         struct stat sb;
         if (stat(f_path.c_str(), &sb) != 0 || S_ISDIR(sb.st_mode)) {
             if (loc.GetAutoIndex()) {
-                autoIndex(config, loc);
+                autoIndex(config, loc, f_path);
                 // sendIndex(config);
             }
             else if (loc.Getindex() != "") {
@@ -120,18 +124,25 @@ void Response::sendLocIndex(ConfigServer& config, ConfigLocation& loc) {
 
 void Response::multipart(std::map<std::string, std::string>::iterator c_type, Request& req, ConfigServer& config, std::string upload_path) {
     std::string delimiter = "--" + c_type->second.substr(c_type->second.find("boundary=") + 9);
+    std::string end_delim = delimiter + "--";
 
     std::string req_body = req.getBody();
+
+    std::cout << req_body << std::endl;
 
     std::vector<std::string> parts;
 
     size_t pos = 0;
     while (req_body.find(delimiter, pos) != std::string::npos) {
-        std::string part = req_body.substr(pos, req_body.find(delimiter, pos + 1) - pos - req_body.size());
-        std::cout << part << std::endl;
+        std::string part = req_body.substr(pos, req_body.find(delimiter, pos + 1) - pos);
         parts.push_back(part);
+        if (req_body.find(delimiter, pos + 1) == req_body.find(end_delim))
+            break ;
         pos += req_body.find(delimiter, pos + 1);
     }
+
+    std::string first_loc = "";
+    size_t  first_size = 0;
 
     for (unsigned int i = 0; i < parts.size(); i++) {
         size_t line_start = parts[i].find("Content-Disposition");
@@ -146,9 +157,9 @@ void Response::multipart(std::map<std::string, std::string>::iterator c_type, Re
         for (size_t i = 0; i < v.size(); i++) {
             ClearSpace(v[i]);
             if (v[i].find("filename=\"") != std::string::npos)
-                file = v[i].substr(v[i].find('=') + 2 , (v[i].size() - 1) - (v[i].find('=') + 2));
+                file = v[i].substr(v[i].find('=') + 2 , (v[i].size() - 2) - (v[i].find('=') + 2));
         }
-        //create file with filename
+
         std::string f_path = upload_path + "/" + file;
         std::cout << f_path << std::endl;
 
@@ -162,18 +173,23 @@ void Response::multipart(std::map<std::string, std::string>::iterator c_type, Re
         std::ofstream ofs(f_path.c_str());
     
         size_t body_pos = parts[i].find("\r\n\r\n");
-        std::string end_delim = delimiter.substr(2) + "--";
         std::string file_body = parts[i].substr(body_pos + 4, (parts[i].size()) - (parts[i].size() - parts[i].find(end_delim) + body_pos + 6));
-        _body = file_body;
-        ofs << _body;
-        _status = "HTTP/1.1 201 Created\r\n";
-        //add location for the first file created
-        std::pair<std::string, std::string> type("Content-Type:", "*/*");
-        stat(f_path.c_str(), &sb);
-        std::pair<std::string, std::string> length("Content-Length:", return_file_length(sb.st_size));
-        _headers.insert(type);
-        _headers.insert(length);
+        ofs << file_body;
+
+        if (first_loc == "") {
+            first_loc = req.getPath() + "/" + file;
+            struct stat sb;
+            stat(f_path.c_str(), &sb);
+            first_size = sb.st_size;
+        }
     }
+    _status = "HTTP/1.1 201 Created\r\n";
+    std::pair<std::string, std::string> type("Content-Type:", "*/*");
+    std::pair<std::string, std::string> length("Content-Length:", return_file_length(first_size));
+    std::pair<std::string, std::string> location("Location: ", first_loc);
+    _headers.insert(type);
+    _headers.insert(length);
+    _headers.insert(location);
 }
 // mettre dans utils 
 std::string generateTimestamp() {
@@ -260,30 +276,31 @@ void Response::deleteResponse(Request& req, ConfigServer& config) {
 }
 
 
-std::string SetAutoIndexPage(std::string d_path, ConfigLocation& loc);
+std::string SetAutoIndexPage(std::string d_path, ConfigLocation& loc, ConfigServer& config);
 
-void    Response::autoIndex(ConfigServer& config, ConfigLocation& loc)
+void    Response::autoIndex(ConfigServer& config, ConfigLocation& loc, std::string f_path)
 {
+    std::string result;
     std::string d_path = loc.GetRoot() + loc.GetPath();
-    std::cout << d_path << std::endl;
 
     struct stat sb;
-    if (stat(d_path.c_str(), &sb) != 0 && !S_ISDIR(sb.st_mode)) {
-        sendError(404, config);
-        return ;
+    if (stat(f_path.c_str(), &sb) == 0 && S_ISDIR(sb.st_mode)) {
+        result = SetAutoIndexPage(f_path, loc, config);
     }
-    std::string result = SetAutoIndexPage(d_path, loc);
+    else if (stat(d_path.c_str(), &sb) == 0 && S_ISDIR(sb.st_mode)) {
+        result = SetAutoIndexPage(d_path, loc, config);
+    }
     if (result.empty())
         throw (std::runtime_error("404 Error Dirread"));
     _body = result;
     _status = "HTTP/1.1 200 OK\r\n";
-    std::pair<std::string, std::string> type("Content-Type:", "*/*");
+    std::pair<std::string, std::string> type("Content-Type:", "text/html");
     std::pair<std::string, std::string> length("Content-Length:", return_file_length(_body.size()));
     _headers.insert(type);
     _headers.insert(length);
 }
 
-std::string SetAutoIndexPage(std::string d_path, ConfigLocation& loc)
+std::string SetAutoIndexPage(std::string d_path, ConfigLocation& loc, ConfigServer &config)
 {
     std::string head = "<html>\n<head>\n\t<title>Index of " + loc.GetPath() + "</title>\n<head>\n";
     std::string topBody = "<body>\n\t<h1>Index of " + loc.GetPath() + "</h1>\n\t<hr>\n\t<pre>\n";
@@ -294,15 +311,22 @@ std::string SetAutoIndexPage(std::string d_path, ConfigLocation& loc)
         return (std::string());
 
     struct dirent *dp;
+    std::string domain = "http://" + config.GetServerName() + ":" + config.GetPortStr();
+    std::string path = d_path.substr(loc.GetRoot().size());
+    if (*(path.end() - 1) != '/') // a la base , path.back() mais c++11.
+        path.append("/");
     while ((dp = readdir(dir)) != NULL) {
         std::string name = dp->d_name;
+        if (name == ".")
+            continue ;
         if (dp->d_type == DT_REG) {
-            std::string line = "\t\t<a href=\"http://localhost:8080" + loc.GetPath() +  + "/" + name + "\">" + name + "</a>\n";
+            std::string line = "\t\t<a href=\"" + domain + path  + name + "\">" + name + "</a>\n";
             href.push_back(line);
         }
-        // if (dp->d_type == DT_DIR)
-            // std::cout << "DIRECTORY" << std::endl;
-        // std::cout << "LENGTH: " << dp->d_reclen << std::endl;
+        if (dp->d_type == DT_DIR) {
+            std::string line = "\t\t<a href=\"" + domain + path + name + "\">" + name + "/</a>\n";
+            href.push_back(line);
+        }
     }
     closedir(dir);
     std::string body = head + topBody;

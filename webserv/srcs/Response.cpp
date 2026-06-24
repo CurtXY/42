@@ -119,52 +119,61 @@ void Response::sendLocIndex(ConfigServer& config, ConfigLocation& loc) {
 }
 
 void Response::multipart(std::map<std::string, std::string>::iterator c_type, Request& req, ConfigServer& config, std::string upload_path) {
-    std::string delimiter = c_type->second.substr(c_type->second.find("boundary=") + 9);
-
-    std::cout << delimiter << std::endl;
+    std::string delimiter = "--" + c_type->second.substr(c_type->second.find("boundary=") + 9);
 
     std::string req_body = req.getBody();
 
-    if (req_body.find("--" + delimiter) == std::string::npos)
-        return ;//error
+    std::vector<std::string> parts;
 
-    //get filename
-    size_t line_start = req_body.find("Content-Disposition");
-    std::string line = req_body.substr(line_start + 21, req_body.find("\n", line_start) - (line_start + 21));
-    std::stringstream ss(line);
-    std::string file;
-    std::vector<std::string> v;
+    size_t pos = 0;
+    while (req_body.find(delimiter, pos) != std::string::npos) {
+        std::string part = req_body.substr(pos, req_body.find(delimiter, pos + 1) - pos - req_body.size());
+        std::cout << part << std::endl;
+        parts.push_back(part);
+        pos += req_body.find(delimiter, pos + 1);
+    }
 
-    while(std::getline(ss, file, ' ')) {
-        v.push_back(file);
-    }
-    for (size_t i = 0; i < v.size(); i++) {
-        ClearSpace(v[i]);
-        if (v[i].find("filename=\"") != std::string::npos)
-            file = v[i].substr(v[i].find('=') + 2 , (v[i].size() - 2) - (v[i].find('=') + 2));
-    }
-    //create file with filename
-    std::string f_path = upload_path + "/" + file;
+    for (unsigned int i = 0; i < parts.size(); i++) {
+        size_t line_start = parts[i].find("Content-Disposition");
+        std::string line = parts[i].substr(line_start + 21, parts[i].find("\n", line_start) - (line_start + 21));
+        std::stringstream ss(line);
+        std::string file;
+        std::vector<std::string> v;
+
+        while(std::getline(ss, file, ' ')) {
+            v.push_back(file);
+        }
+        for (size_t i = 0; i < v.size(); i++) {
+            ClearSpace(v[i]);
+            if (v[i].find("filename=\"") != std::string::npos)
+                file = v[i].substr(v[i].find('=') + 2 , (v[i].size() - 1) - (v[i].find('=') + 2));
+        }
+        //create file with filename
+        std::string f_path = upload_path + "/" + file;
+        std::cout << f_path << std::endl;
+
+        struct stat sb;
+        if (stat(f_path.c_str(), &sb) == 0) {
+            std::cout << "a file with this name already exists" << std::endl;
+            sendError(409, config);
+            return ;
+        }
+
+        std::ofstream ofs(f_path.c_str());
     
-    struct stat sb;
-    if (stat(f_path.c_str(), &sb) == 0) {
-        std::cout << "a file with this name already exists" << std::endl;
-        sendError(409, config);
-        return ;
+        size_t body_pos = parts[i].find("\r\n\r\n");
+        std::string end_delim = delimiter.substr(2) + "--";
+        std::string file_body = parts[i].substr(body_pos + 4, (parts[i].size()) - (parts[i].size() - parts[i].find(end_delim) + body_pos + 6));
+        _body = file_body;
+        ofs << _body;
+        _status = "HTTP/1.1 201 Created\r\n";
+        //add location for the first file created
+        std::pair<std::string, std::string> type("Content-Type:", "*/*");
+        stat(f_path.c_str(), &sb);
+        std::pair<std::string, std::string> length("Content-Length:", return_file_length(sb.st_size));
+        _headers.insert(type);
+        _headers.insert(length);
     }
-
-    std::ofstream ofs(f_path.c_str());
-    
-    size_t body_pos = req_body.find("\r\n\r\n", req_body.find("--" + delimiter));
-    std::string file_body = req_body.substr(body_pos + 4, (req_body.size()) - (req_body.size() - req_body.find(delimiter + "--") + body_pos + 6));
-    _body = file_body;
-    ofs << _body;
-    _status = "HTTP/1.1 201 Created\r\n";
-    std::pair<std::string, std::string> type("Content-Type:", "*/*");
-    stat(f_path.c_str(), &sb);
-    std::pair<std::string, std::string> length("Content-Length:", return_file_length(sb.st_size));
-    _headers.insert(type);
-    _headers.insert(length);
 }
 // mettre dans utils 
 std::string generateTimestamp() {

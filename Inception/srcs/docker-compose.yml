@@ -1,36 +1,59 @@
-name: inception
 
 services:
 
-  nginx:
-
-    build:
-
-      context: ./requirements/nginx
-      dockerfile: Dockerfile
-    
-    ports:
-      
-      - "8080:8080"
-
   mariadb:
-
-    build:
-
-      context: ./requirements/mariadb
-      dockerfile: Dockerfile
-    
-    ports:
-
-      - "8081:8081"
+    build: ./requirements/mariadb
+    container_name: mariadb
+    restart: always
+    env_file: .env
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - inception
 
   wordpress:
-    
-    build:
+    build: ./requirements/wordpress
+    container_name: wordpress
+    restart: always
+    env_file: .env
+    volumes:
+      - wordpress_data:/var/www/wordpress
+    networks:
+      - inception
+    depends_on:
+      - mariadb
 
-      context: ./requirements/wordpress
-      dockerfile: Dockerfile
-    
+  nginx:
+    build: ./requirements/nginx
+    container_name: nginx
+    restart: always
+    env_file: .env
+    volumes:
+      - wordpress_data:/var/www/wordpress
     ports:
+      - "443:443"
+    networks:
+      - inception
+    depends_on:
+      - wordpress
 
-      - "8082:8082"
+volumes:
+
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/${USER}/data/mariadb
+
+  wordpress_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/${USER}/data/wordpress
+
+networks:
+  inception:
+    driver: bridge
+

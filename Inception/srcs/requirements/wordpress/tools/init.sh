@@ -39,6 +39,17 @@ if [ ! -f "/var/www/wordpress/wp-config.php" ]; then
 
 fi
 
+# Installer et activer le plugin Redis Object Cache
+wp plugin install redis-cache --allow-root --activate
+
+# Configurer WordPress pour utiliser Redis
+wp config set WP_REDIS_HOST redis --allow-root
+wp config set WP_REDIS_PORT 6379 --allow-root
+wp config set WP_CACHE true --type=constant --allow-root
+
+# Activer le cache Redis
+wp redis enable --allow-root
+
 # On lance PHP-FPM en foreground
 # Le '-F' signifie foreground, obligatoire pour Docker
 exec php-fpm8.2 -F

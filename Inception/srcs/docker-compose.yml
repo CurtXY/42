@@ -28,6 +28,8 @@ services:
     depends_on:
       mariadb:
         condition: service_healthy
+      redis:
+        condition: service_started
 
   nginx:
     build: ./requirements/nginx
@@ -42,6 +44,63 @@ services:
       - inception
     depends_on:
       - wordpress
+    
+  redis:
+    build: ./requirements/redis
+    container_name: redis
+    restart: always
+    networks:
+      - inception 
+
+  adminer:
+    build: ./requirements/adminer
+    container_name: adminer
+    restart: always
+    ports:
+      - "8080:8080"
+    networks:
+      - inception
+    depends_on:
+      mariadb:
+        condition: service_healthy
+  
+  ftp:
+    build: ./requirements/ftp
+    container_name: ftp
+    restart: always
+    env_file: .env
+    ports:
+      - "21:21"
+      - "21000-21010:21000-21010"
+    volumes:
+      - wordpress_data:/var/www/wordpress
+    networks:
+      - inception
+    depends_on:
+      - wordpress
+
+  portainer:
+    build: ./requirements/portainer
+    container_name: portainer
+    restart: always
+    ports:
+      - "9000:9000"
+    volumes:
+      # Portainer a besoin d'accéder au socket Docker
+      # pour pouvoir gérer les conteneurs
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data/portainer
+    networks:
+      - inception
+
+  website:
+    build: ./requirements/website
+    container_name: website
+    restart: always
+    ports:
+      - "8081:8081"
+    networks:
+      - inception
 
 volumes:
 
@@ -58,6 +117,13 @@ volumes:
       type: none
       o: bind
       device: /home/${USER}/data/wordpress
+  
+  portainer_data:
+    driver: local
+    driver_opts:
+      type: none 
+      o: bind
+      device: /home/${USER}/data/portainer
 
 networks:
   inception:

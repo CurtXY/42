@@ -13,6 +13,7 @@ if [ ! -f "/var/www/wordpress/wp-config.php" ]; then
 
     # On crée le fichier wp-config.php avec les infos
     # de connexion à MariaDB
+    DB_PASSWORD=$(cat /run/secrets/db_password)
     wp config create \
         --allow-root \
         --dbname=${DB_NAME} \
@@ -21,12 +22,13 @@ if [ ! -f "/var/www/wordpress/wp-config.php" ]; then
         --dbhost=mariadb:3306
 
     # On installe WordPress
+    WP_PASSWORD=$(cat /run/secrets/credentials)
     wp core install \
         --allow-root \
         --url=${DOMAIN_NAME} \
         --title=${WP_TITLE} \
         --admin_user=${WP_ADMIN} \
-        --admin_password=${WP_ADMIN_PASSWORD} \
+        --admin_password=${WP_PASSWORD} \
         --admin_email=${WP_ADMIN_EMAIL}
 
     # On crée un utilisateur WordPress classique (non admin)
@@ -34,7 +36,7 @@ if [ ! -f "/var/www/wordpress/wp-config.php" ]; then
         --allow-root \
         ${WP_USER} \
         ${WP_USER_EMAIL} \
-        --user_pass=${WP_USER_PASSWORD} \
+        --user_pass=${WP_PASSWORD} \
         --role=author
 
 fi

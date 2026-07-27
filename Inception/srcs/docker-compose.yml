@@ -6,13 +6,16 @@ services:
     container_name: mariadb
     restart: always
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$(cat /run/secrets/db_root_password)"]
       interval: 5s
       timeout: 3s
       retries: 10
     env_file: .env
     volumes:
       - mariadb_data:/var/lib/mysql
+    secrets:
+      - db_password
+      - db_root_password
     networks:
       - inception
 
@@ -23,6 +26,9 @@ services:
     env_file: .env
     volumes:
       - wordpress_data:/var/www/wordpress
+    secrets:
+      - credentials
+      - db_password
     networks:
       - inception
     depends_on:
@@ -74,6 +80,8 @@ services:
       - "21000-21010:21000-21010"
     volumes:
       - wordpress_data:/var/www/wordpress
+    secrets:
+      - credentials
     networks:
       - inception
     depends_on:
@@ -86,10 +94,11 @@ services:
     ports:
       - "9000:9000"
     volumes:
-      # Portainer a besoin d'accéder au socket Docker
-      # pour pouvoir gérer les conteneurs
+      # Portainer a besoin d'accéder au socket Docker pour pouvoir gérer les conteneurs
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer_data:/data/portainer
+    secrets:
+      - credentials
     networks:
       - inception
 
@@ -124,6 +133,17 @@ volumes:
       type: none 
       o: bind
       device: /home/${USER}/data/portainer
+
+secrets:
+
+  credentials:
+    file: ../secrets/credentials.txt
+  
+  db_password:
+    file: ../secrets/db_password.txt
+  
+  db_root_password:
+    file: ../secrets/db_root_password.txt
 
 networks:
   inception:

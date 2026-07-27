@@ -18,12 +18,14 @@ sleep 5
 mysql -u root -e "CREATE DATABASE IF NOT EXISTS ${DB_NAME};"
 
 # On crée l'utilisateur WordPress
+DB_PASSWORD=$(cat /run/secrets/db_password)
 mysql -u root -e "CREATE USER IF NOT EXISTS '${DB_USER}'@'%' IDENTIFIED BY '${DB_PASSWORD}';"
 
 # On lui donne tous les droits sur la DB WordPress
 mysql -u root -e "GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'%';"
 
 # On sécurise le compte root avec un mot de passe
+DB_ROOT_PASSWORD=$(cat /run/secrets/db_root_password)
 mysql -u root -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '${DB_ROOT_PASSWORD}';"
 
 # On applique les changements de droits

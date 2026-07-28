@@ -51,8 +51,12 @@ Inception/
 ├── README.md
 ├── USER_DOC.md
 ├── DEV_DOC.md
+├── secrets/                         ← passwords, one file per secret (never commit this)
+│   ├── credentials.txt              ← shared password (WP admin, WP user, FTP, Portainer)
+│   ├── db_password.txt              ← MariaDB WordPress user password
+│   └── db_root_password.txt         ← MariaDB root password
 └── srcs/
-    ├── .env                         ← sensitive configuration (never commit this)
+    ├── .env                         ← non-sensitive configuration (never commit this)
     ├── docker-compose.yml
     └── requirements/
         ├── nginx/
@@ -96,14 +100,10 @@ Inception/
 
 ### 1. Clone the repository
 
-```bash
-git clone https://github.com/cbezenco/inception.git
-cd inception
-```
 
 ### 2. Create the `.env` file
 
-The `.env` file is not tracked by Git. You must create it manually:
+The `.env` file is not tracked by Git. It only holds **non-sensitive** configuration — passwords are handled separately via Docker secrets (see step 3).
 
 ```bash
 # srcs/.env
@@ -114,16 +114,12 @@ DOMAIN_NAME=cbezenco.42.fr
 # MariaDB
 DB_NAME=wordpress
 DB_USER=wp_user
-DB_PASSWORD=your_db_password
-DB_ROOT_PASSWORD=your_root_password
 
 # WordPress
 WP_TITLE=My Inception Site
 WP_ADMIN=cbezenco_admin
-WP_ADMIN_PASSWORD=your_wp_admin_password
 WP_ADMIN_EMAIL=admin@cbezenco.42.fr
 WP_USER=cbezenco_user
-WP_USER_PASSWORD=your_wp_user_password
 WP_USER_EMAIL=user@cbezenco.42.fr
 
 # Redis
@@ -132,15 +128,32 @@ WP_REDIS_PORT=6379
 
 # FTP
 FTP_USER=ftpuser
-FTP_PASSWORD=your_ftp_password
-
-# Portainer
-PORTAINER_ADMIN_PASSWORD=your_portainer_password
 ```
 
 > ⚠️ The WordPress admin username must **not** contain the word `admin`.
 
-### 3. Configure your hosts file
+### 3. Create the secrets files
+
+Passwords are **not** stored in `.env`. Each one lives in its own plain-text file under `secrets/` at the project root, declared in `docker-compose.yml` under the top-level `secrets:` key and mounted read-only inside containers at `/run/secrets/<name>`:
+
+```bash
+# secrets/credentials.txt
+# Shared password, used for: WordPress admin, WordPress regular user,
+# the FTP account, and the Portainer admin login
+echo -n "your_shared_password" > secrets/credentials.txt
+
+# secrets/db_password.txt — MariaDB WordPress user password
+echo -n "your_db_password" > secrets/db_password.txt
+
+# secrets/db_root_password.txt — MariaDB root password
+echo -n "your_db_root_password" > secrets/db_root_password.txt
+```
+
+Each `init.sh` reads the value it needs with `cat /run/secrets/<name>` instead of relying on an environment variable — for example, `mariadb/tools/init.sh` does `DB_PASSWORD=$(cat /run/secrets/db_password)` before creating the WordPress database user, and the MariaDB `healthcheck` in `docker-compose.yml` reads `/run/secrets/db_root_password` the same way.
+
+> ⚠️ `secrets/` must never be committed to Git — make sure it's listed in `.gitignore` alongside `.env`.
+
+### 4. Configure your hosts file
 
 Add the domain to your system hosts file so the browser can resolve it locally:
 

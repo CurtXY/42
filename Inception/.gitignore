@@ -1,3 +1,4 @@
 # A la racine du projet
 srcs/.env
 *.env
+secrets/

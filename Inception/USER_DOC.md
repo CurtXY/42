@@ -57,39 +57,45 @@ This stops and restarts all containers without losing any data.
 
 ## Credentials
 
-All credentials are stored in the file `srcs/.env` at the root of the project. Open it with any text editor:
+Usernames, emails and other non-sensitive settings are stored in `srcs/.env`. Passwords are **not** in `.env` — they're kept separately as Docker secrets, in individual files under the `secrets/` folder at the root of the project:
 
 ```bash
-cat srcs/.env
+cat srcs/.env                          # usernames, domain, titles, emails...
+cat secrets/credentials.txt            # shared password (see table below)
+cat secrets/db_password.txt            # WordPress DB user password
+cat secrets/db_root_password.txt       # MariaDB root password
 ```
 
+> `secrets/credentials.txt` holds a **single shared password** used for four different logins: the WordPress admin, the WordPress regular user, the FTP account, and the Portainer admin. Same password, four accounts.
+
 ### WordPress
-| What | Variable in .env |
+| What | Where to find it |
 |---|---|
-| Admin username | `WP_ADMIN` |
-| Admin password | `WP_ADMIN_PASSWORD` |
-| Admin email | `WP_ADMIN_EMAIL` |
-| Regular user | `WP_USER` |
-| Regular user password | `WP_USER_PASSWORD` |
+| Admin username | `WP_ADMIN` in `.env` |
+| Admin password | `secrets/credentials.txt` |
+| Admin email | `WP_ADMIN_EMAIL` in `.env` |
+| Regular user | `WP_USER` in `.env` |
+| Regular user password | `secrets/credentials.txt` |
 
 ### Database (Adminer)
-| What | Variable in .env |
+| What | Where to find it |
 |---|---|
-| Database name | `DB_NAME` |
-| Database user | `DB_USER` |
-| Database password | `DB_PASSWORD` |
-| Root password | `DB_ROOT_PASSWORD` |
+| Database name | `DB_NAME` in `.env` |
+| Database user | `DB_USER` in `.env` |
+| Database password | `secrets/db_password.txt` |
+| Root password | `secrets/db_root_password.txt` |
 
 ### FTP
-| What | Variable in .env |
+| What | Where to find it |
 |---|---|
-| FTP username | `FTP_USER` |
-| FTP password | `FTP_PASSWORD` |
+| FTP username | `FTP_USER` in `.env` |
+| FTP password | `secrets/credentials.txt` |
 
 ### Portainer
-| What | Variable in .env |
+| What | Where to find it |
 |---|---|
-| Admin password | `PORTAINER_ADMIN_PASSWORD` |
+| Admin username | `admin` (fixed) |
+| Admin password | `secrets/credentials.txt` |
 
 ---
 
@@ -100,7 +106,7 @@ cat srcs/.env
    - **System:** MySQL
    - **Server:** `mariadb`
    - **Username:** value of `DB_USER` in `.env`
-   - **Password:** value of `DB_PASSWORD` in `.env`
+   - **Password:** value in `secrets/db_password.txt`
    - **Database:** value of `DB_NAME` in `.env`
 3. Click **Login**
 
@@ -111,7 +117,7 @@ From Adminer you can browse tables, run SQL queries, and inspect the WordPress d
 ## Accessing Portainer (Docker management)
 
 1. Go to `http://cbezenco.42.fr:9000`
-2. Log in with the admin credentials set in `.env`
+2. Log in with username `admin` and the password from `secrets/credentials.txt`
 3. Select the **local** Docker environment
 4. You can now see all running containers, their logs, resource usage, volumes, and networks
 
@@ -142,7 +148,7 @@ docker exec -it wordpress wp redis status --allow-root
 
 ### Check MariaDB is running
 ```bash
-docker exec -it mariadb mysqladmin -u root -p<DB_ROOT_PASSWORD> ping
+docker exec -it mariadb mysqladmin -u root -p"$(cat secrets/db_root_password.txt)" ping
 # Expected: mysqld is alive
 ```
 
@@ -159,7 +165,7 @@ You can use **FileZilla** (or any FTP client) to connect:
 2. Enter the following in the quickconnect bar:
    - **Host:** `cbezenco.42.fr`
    - **Username:** value of `FTP_USER` in `.env`
-   - **Password:** value of `FTP_PASSWORD` in `.env`
+   - **Password:** value in `secrets/credentials.txt`
    - **Port:** `21`
 3. Click **Quickconnect**
 

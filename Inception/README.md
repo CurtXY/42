@@ -30,7 +30,7 @@ The infrastructure follows a strict separation of concerns:
 - Each service lives in its own container
 - Containers communicate through a private Docker bridge network (`inception`)
 - Persistent data is stored in Docker volumes mapped to the host machine
-- All sensitive configuration (passwords, usernames) is stored in a `.env` file, never hardcoded in Dockerfiles
+- Non-sensitive configuration (domain, usernames, titles, emails) lives in a `.env` file; passwords live in **Docker secrets** (`secrets/*.txt`), never hardcoded in Dockerfiles or `docker-compose.yml`
 - Only NGINX exposes a port to the outside world (443); all other services are internal
 
 ---
@@ -57,14 +57,17 @@ In this project, Docker runs **inside** a virtual machine (as required by the su
 
 | | Docker Secrets | Environment Variables (.env) |
 |---|---|---|
-| **Storage** | Encrypted, stored in memory | Plain text file on disk |
-| **Access** | Only the target service | Any process in the container |
-| **Requires** | Docker Swarm | Docker Compose |
-| **Complexity** | Higher | Simple |
+| **Storage** | Individual files, mounted read-only at `/run/secrets/<name>` | Plain text file on disk, injected as env vars |
+| **Access** | Only the containers that declare the secret | Any process in the container (visible in `docker inspect`, `env`) |
+| **Requires** | Docker Compose v2 (file-based, no Swarm needed) or Swarm (in-memory) | Docker Compose |
+| **Complexity** | Slightly higher (read from a file path instead of a variable) | Simple |
 
-Docker Secrets are the most secure option for production environments running Docker Swarm. They store sensitive data encrypted in memory and expose it only to the containers that need it.
+This project uses **both**, split by sensitivity:
 
-In this project, **environment variables via a `.env` file** are used, as Docker Compose (without Swarm) does not natively support secrets. The `.env` file is excluded from version control via `.gitignore` to prevent credentials from being exposed.
+- **Docker secrets** for every password: `secrets/credentials.txt` (shared password used for the WordPress admin, the WordPress regular user, the FTP account and the Portainer admin), `secrets/db_password.txt` (WordPress DB user) and `secrets/db_root_password.txt` (MariaDB root). These are declared under the top-level `secrets:` key in `docker-compose.yml`, attached only to the services that need them, and read inside each `init.sh` with `cat /run/secrets/<name>` instead of being exported as environment variables.
+- **`.env` file** for everything non-sensitive: domain name, database/table names, WordPress titles and usernames, emails, Redis host/port, FTP username. These values aren't secret on their own and are convenient to pass as regular environment variables.
+
+Contrary to a common misconception, Compose does **not** require Swarm to use secrets — file-based secrets (as used here) work with plain `docker compose up` and are mounted as regular files inside the container, readable only by the services listed under that service's `secrets:` key.
 
 ---
 
@@ -106,25 +109,32 @@ This project uses **bind mounts** configured as named volumes in Docker Compose.
 
 ### Installation
 
-**1. Clone the repository:**
-```bash
-git clone https://github.com/cbezenco/inception.git
-cd inception
-```
+**1. Clone the repository**
+
 
 **2. Create the `.env` file:**
 ```bash
-cp srcs/.env.example srcs/.env
-# Edit srcs/.env and fill in your values
+# Create srcs/.env with the non-sensitive settings:
+# DOMAIN_NAME, DB_NAME, DB_USER, WP_TITLE, WP_ADMIN, WP_ADMIN_EMAIL,
+# WP_USER, WP_USER_EMAIL, WP_REDIS_HOST, WP_REDIS_PORT, FTP_USER
 ```
 
-**3. Add the domain to your hosts file:**
+**3. Create the secrets files:**
+```bash
+mkdir -p secrets
+echo -n "your_shared_password"    > secrets/credentials.txt
+echo -n "your_db_user_password"   > secrets/db_password.txt
+echo -n "your_db_root_password"   > secrets/db_root_password.txt
+```
+> `credentials.txt` is shared by the WordPress admin, the WordPress regular user, the FTP account and the Portainer admin — they all use the same password.
+
+**4. Add the domain to your hosts file:**
 ```bash
 sudo nano /etc/hosts
 # Add: 127.0.0.1   cbezenco.42.fr
 ```
 
-**4. Build and start the project:**
+**5. Build and start the project:**
 ```bash
 make
 ```

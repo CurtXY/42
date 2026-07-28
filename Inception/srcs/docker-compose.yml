@@ -3,6 +3,7 @@ services:
 
   mariadb:
     build: ./requirements/mariadb
+    image: mariadb
     container_name: mariadb
     restart: always
     healthcheck:
@@ -21,6 +22,7 @@ services:
 
   wordpress:
     build: ./requirements/wordpress
+    image: wordpress
     container_name: wordpress
     restart: always
     env_file: .env
@@ -39,6 +41,7 @@ services:
 
   nginx:
     build: ./requirements/nginx
+    image: nginx
     container_name: nginx
     restart: always
     env_file: .env
@@ -53,6 +56,7 @@ services:
     
   redis:
     build: ./requirements/redis
+    image: redis
     container_name: redis
     restart: always
     networks:
@@ -60,6 +64,7 @@ services:
 
   adminer:
     build: ./requirements/adminer
+    image: adminer
     container_name: adminer
     restart: always
     ports:
@@ -72,6 +77,7 @@ services:
   
   ftp:
     build: ./requirements/ftp
+    image: ftp
     container_name: ftp
     restart: always
     env_file: .env
@@ -89,6 +95,7 @@ services:
 
   portainer:
     build: ./requirements/portainer
+    image: portainer
     container_name: portainer
     restart: always
     ports:
@@ -104,6 +111,7 @@ services:
 
   website:
     build: ./requirements/website
+    image: website
     container_name: website
     restart: always
     ports:

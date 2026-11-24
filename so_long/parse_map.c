@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/07 11:29:05 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/14 11:05:05 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/18 10:07:10 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,8 +47,8 @@ int	check_map_2(char **map, int l_count, int l_len)
 {
 	if (!check_char(map))
 	{
-		ft_putstr_fd("Error\nTo be valid, a map must contain 1 exit,\
-			1 starting position and at least 1 collectible", 2);
+		ft_putstr_fd("Error\nTo be valid, a map must contain 1 exit, \
+1 starting position and at least 1 collectible", 2);
 		return (0);
 	}
 	if (!check_walls(map, l_count, l_len))
@@ -69,6 +69,11 @@ int	check_map(char **map)
 	int	l_len;
 	int	l_count;
 
+	if (!map[0])
+	{
+		ft_putstr_fd("Error\nFile is empty", 2);
+		return (0);
+	}
 	l_len = ft_strlen(map[0]);
 	l_count = count_lines(map);
 	if (!check_const(map))

@@ -1,172 +1,114 @@
-# User Documentation — Inception
+# User Documentation
 
-## What is this project?
+This document explains how to use the Inception stack as an end user or administrator.
 
-Inception is a web infrastructure running entirely in Docker containers. It provides a complete WordPress website with several supporting services, all accessible from your browser.
+## 1. What services are provided?
 
----
-
-## Services provided
-
-| Service | Description | URL |
+| Service | What it does | How you reach it |
 |---|---|---|
-| **WordPress** | The main website | https://cbezenco.42.fr |
-| **Adminer** | Database management interface | http://cbezenco.42.fr:8080/adminer.php |
-| **Portainer** | Docker container management | http://cbezenco.42.fr:9000 |
-| **Static website** | Informational page about the stack | http://cbezenco.42.fr:8081 |
-| **FTP Server** | File transfer access to WordPress files | ftp://cbezenco.42.fr (port 21) |
+| **NGINX** | Web server and only entry point. Serves the site over HTTPS (TLS 1.2 / 1.3). | `https://cbezenco.42.fr` (port 443) |
+| **WordPress (PHP-FPM)** | The website and its administration panel. | Through NGINX |
+| **MariaDB** | The database that stores the site content and accounts. | Internal only (not reachable from outside) |
 
----
+Only HTTPS on port 443 is available. Plain HTTP (port 80) is not served.
 
-## Starting and stopping the project
+## 2. Start and stop the project
 
-### Start the project
-From the root of the repository:
-```bash
-make
-```
-This will create the necessary data directories, build all Docker images, and start all containers in the background.
+All commands are run from the root of the repository.
 
-### Stop the project
-```bash
-make down
-```
-This stops all running containers. Your data is preserved.
-
-### Restart the project
-```bash
-make re
-```
-This stops and restarts all containers without losing any data.
-
----
-
-## Accessing the website
-
-### WordPress (main site)
-1. Open your browser and go to `https://cbezenco.42.fr`
-2. Your browser will show a security warning about the SSL certificate — this is expected since the certificate is self-signed. Click **Advanced** then **Proceed to cbezenco.42.fr**
-3. The WordPress site will load normally
-
-### WordPress administration panel
-1. Go to `https://cbezenco.42.fr/wp-admin`
-2. Log in with the administrator credentials (see section below)
-3. From here you can manage posts, pages, users, plugins and settings
-
----
-
-## Credentials
-
-Usernames, emails and other non-sensitive settings are stored in `srcs/.env`. Passwords are **not** in `.env` — they're kept separately as Docker secrets, in individual files under the `secrets/` folder at the root of the project:
-
-```bash
-cat srcs/.env                          # usernames, domain, titles, emails...
-cat secrets/credentials.txt            # shared password (see table below)
-cat secrets/db_password.txt            # WordPress DB user password
-cat secrets/db_root_password.txt       # MariaDB root password
-```
-
-> `secrets/credentials.txt` holds a **single shared password** used for four different logins: the WordPress admin, the WordPress regular user, the FTP account, and the Portainer admin. Same password, four accounts.
-
-### WordPress
-| What | Where to find it |
+| Action | Command |
 |---|---|
-| Admin username | `WP_ADMIN` in `.env` |
-| Admin password | `secrets/credentials.txt` |
-| Admin email | `WP_ADMIN_EMAIL` in `.env` |
-| Regular user | `WP_USER` in `.env` |
-| Regular user password | `secrets/credentials.txt` |
+| Start (build if needed) | `make` |
+| Stop (data is kept) | `make down` |
+| Restart (data is kept) | `make re` |
+| Remove containers, network, volumes and images | `make clean` |
+| Remove everything **including the data** | `make fclean` |
 
-### Database (Adminer)
-| What | Where to find it |
+> ⚠️ `make fclean` deletes the database and the WordPress files in `/home/<login>/data`. Do not use it if you want to keep your site.
+
+The first start takes a few minutes (images are built and WordPress is installed).
+
+## 3. Access the website and the administration panel
+
+1. Make sure the domain points to the machine: `/etc/hosts` must contain `127.0.0.1   cbezenco.42.fr`.
+   (If your browser runs on Windows, add the same line to `C:\Windows\System32\drivers\etc\hosts`.)
+2. Open **https://cbezenco.42.fr** for the website.
+3. Your browser shows a security warning because the certificate is self-signed: choose *Advanced* then *Continue*.
+4. For the administration panel, open **https://cbezenco.42.fr/wp-admin** and log in with the administrator account.
+
+Visitors are not logged in by default. Log in at `https://cbezenco.42.fr/wp-login.php` to post a comment or to administrate.
+
+Accounts:
+
+| Account | Role | What it can do |
+|---|---|---|
+| `LeMaitre` | Administrator | Everything: pages, users, plugins, settings |
+| `cbezenco` | Author | Write posts, leave comments |
+
+## 4. Locate and manage the credentials
+
+Credentials are stored locally and **are not in Git**:
+
+| Where | Content |
 |---|---|
-| Database name | `DB_NAME` in `.env` |
-| Database user | `DB_USER` in `.env` |
-| Database password | `secrets/db_password.txt` |
-| Root password | `secrets/db_root_password.txt` |
+| `srcs/.env` | Non-sensitive settings: domain name, usernames, e-mails, site title |
+| `secrets/db_password.txt` | Password of the database user |
+| `secrets/db_root_password.txt` | Password of the database `root` account |
+| `secrets/wp_admin_password.txt` | Password of the WordPress administrator (`LeMaitre`) |
+| `secrets/wp_user_password.txt` | Password of the WordPress user (`cbezenco`) |
 
-### FTP
-| What | Where to find it |
-|---|---|
-| FTP username | `FTP_USER` in `.env` |
-| FTP password | `secrets/credentials.txt` |
+To read a password: `cat secrets/wp_admin_password.txt`.
 
-### Portainer
-| What | Where to find it |
-|---|---|
-| Admin username | `admin` (fixed) |
-| Admin password | `secrets/credentials.txt` |
+**Changing a password**: passwords are applied only when the service is first initialised. To change one:
 
----
+1. Edit the file in `secrets/`.
+2. Stop the stack and delete the data: `make fclean`.
+3. Start again with `make`.
 
-## Accessing Adminer (database interface)
+(This resets the website. A password can also be changed from the WordPress administration panel without losing data, but then the file in `secrets/` no longer matches.)
 
-1. Go to `http://cbezenco.42.fr:8080/adminer.php`
-2. Fill in the connection form:
-   - **System:** MySQL
-   - **Server:** `mariadb`
-   - **Username:** value of `DB_USER` in `.env`
-   - **Password:** value in `secrets/db_password.txt`
-   - **Database:** value of `DB_NAME` in `.env`
-3. Click **Login**
+## 5. Check that the services are running correctly
 
-From Adminer you can browse tables, run SQL queries, and inspect the WordPress database.
+**Containers**
 
----
-
-## Accessing Portainer (Docker management)
-
-1. Go to `http://cbezenco.42.fr:9000`
-2. Log in with username `admin` and the password from `secrets/credentials.txt`
-3. Select the **local** Docker environment
-4. You can now see all running containers, their logs, resource usage, volumes, and networks
-
----
-
-## Checking that services are running correctly
-
-### Quick check from the terminal
 ```bash
 docker compose -f srcs/docker-compose.yml ps
 ```
-All services should show status **Up**. If any show **Restarting**, check the logs.
 
-### Check logs for a specific service
+Expected: `nginx`, `wordpress` and `mariadb` are `Up`, and `mariadb` is `(healthy)`.
+
+**Website and TLS**
+
 ```bash
-# Replace <service> with: mariadb, wordpress, nginx, redis, ftp, adminer, portainer, website
+curl -k -I https://cbezenco.42.fr          # expected: HTTP/1.1 200 OK (or a redirect)
+curl -m 3 http://cbezenco.42.fr            # expected: fails, nothing listens on port 80
+echo | openssl s_client -connect cbezenco.42.fr:443 2>/dev/null | grep Protocol
+                                           # expected: TLSv1.2 or TLSv1.3
+```
+
+**WordPress accounts**
+
+```bash
+docker exec wordpress wp user list --allow-root
+```
+
+**Database**
+
+```bash
+# 1. The server answers
+docker exec mariadb sh -c 'mysqladmin -u root -p"$(cat /run/secrets/db_root_password)" ping'
+# expected: mysqld is alive
+
+# 2. Open a session as the WordPress database user (type EXIT; to leave)
+docker exec -it mariadb sh -c 'mysql -u cbezenco -p"$(cat /run/secrets/db_password)" wordpress'
+
+# 3. Or check in one command that the database is not empty
+docker exec mariadb sh -c 'mysql -u cbezenco -p"$(cat /run/secrets/db_password)" wordpress -e "SHOW TABLES;"'
+# expected: the wp_* tables of WordPress
+```
+
+**Logs of a service** (`nginx`, `wordpress` or `mariadb`):
+
+```bash
 docker compose -f srcs/docker-compose.yml logs <service>
 ```
-
-### Check Redis cache is working
-```bash
-docker exec -it redis redis-cli ping
-# Expected response: PONG
-
-docker exec -it wordpress wp redis status --allow-root
-# Expected: Status: Connected
-```
-
-### Check MariaDB is running
-```bash
-docker exec -it mariadb mysqladmin -u root -p"$(cat secrets/db_root_password.txt)" ping
-# Expected: mysqld is alive
-```
-
-### Check from the browser
-Visit each service URL listed in the table above. If WordPress loads correctly at `https://cbezenco.42.fr`, the full stack (NGINX → PHP-FPM → MariaDB) is working.
-
----
-
-## Using the FTP server
-
-You can use **FileZilla** (or any FTP client) to connect:
-
-1. Open FileZilla
-2. Enter the following in the quickconnect bar:
-   - **Host:** `cbezenco.42.fr`
-   - **Username:** value of `FTP_USER` in `.env`
-   - **Password:** value in `secrets/credentials.txt`
-   - **Port:** `21`
-3. Click **Quickconnect**
-
-You will see the WordPress files on the right panel. You can upload, download, or delete files directly.

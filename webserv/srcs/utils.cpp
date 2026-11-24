@@ -6,13 +6,14 @@
 /*   By: strieste <strieste@student.42.ch>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/27 17:50:30 by strieste          #+#    #+#             */
-/*   Updated: 2026/06/10 13:55:01 by strieste         ###   ########.fr       */
+/*   Updated: 2026/06/30 12:21:41 by strieste         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "Server.hpp"
-#include "ConfigLocation.hpp"
-#include <string>
+# include <string>
+# include <cstddef>
+# include "../header/Server.hpp"
+# include "../header/ConfigLocation.hpp"
 
 std::string	trim(std::string const &str)
 {
@@ -59,4 +60,34 @@ std::string return_file_length(size_t length) {
     std::ostringstream len;
     len << length;
     return (len.str());
+}
+
+/*	Set Content Type for response	*/
+std::string MimeType(std::string const &path)
+{
+	size_t	pos = path.rfind('.');
+	if (pos == std::string::npos)
+		return ("application/octet-stream");
+	std::string ext = path.substr(pos);
+	if (ext == ".html" || ext == ".htm")
+		return ("text/html");
+	if (ext == ".css")
+		return ("text/css");
+	if (ext == ".js")
+		return ("application/javascript");
+	if (ext == ".png")
+		return ("image/png");
+	if (ext == ".jpg" || ext == ".jpeg")
+		return ("image/jpeg");
+	if (ext == ".gif")
+		return ("image/gif");
+	if (ext == ".ico")
+		return ("image/x-icon");
+	if (ext == ".svg")
+		return ("image/svg+xml");
+	if (ext == ".pdf")
+		return ("application/pdf");
+	if (ext == ".json")
+		return ("application/json");
+	return ("application/octet-stream");
 }

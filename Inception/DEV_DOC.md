@@ -1,336 +1,128 @@
-# Developer Documentation — Inception
+# Developer Documentation
 
-## Prerequisites
+This document explains how to set up, build and maintain the project.
 
-Before setting up the project, make sure the following are installed on your machine (or virtual machine):
+## 1. Set up the environment from scratch
+
+### Prerequisites
+
+- Linux virtual machine (Debian or Ubuntu)
+- Docker Engine with the Compose plugin
+- `make` and `git`
 
 ```bash
-# Check Docker
-docker --version          # Docker 24.x or later recommended
-
-# Check Docker Compose
-docker compose version    # v2.x or later required (not docker-compose v1)
-
-# Check make
+docker --version
+docker compose version
 make --version
-
-# Check git
-git --version
 ```
 
-### Installing Docker on Debian
+Your user must be allowed to use Docker (`sudo usermod -aG docker $USER`, then log out and in again). `make fclean` also uses `sudo`.
+
+### Configuration files
+
+Two things are **not** in the repository and must be created locally:
+
+**`srcs/.env`** : non-sensitive settings.
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `DOMAIN_NAME` | nginx, wordpress | Domain of the site (`login.42.fr`) and CN of the certificate |
+| `DB_NAME` | mariadb, wordpress | Name of the WordPress database |
+| `DB_USER` | mariadb, wordpress | Database user of WordPress |
+| `WP_TITLE` | wordpress | Site title |
+| `WP_ADMIN`, `WP_ADMIN_EMAIL` | wordpress | Administrator (name must not contain `admin`) |
+| `WP_USER`, `WP_USER_EMAIL` | wordpress | Second user (role `author`) |
+
+**`secrets/`** : one password per file. Docker mounts them read-only in `/run/secrets/<name>` of the services that declare them.
+
+| File | Mounted in | Read by |
+|---|---|---|
+| `db_password.txt` | mariadb, wordpress | MariaDB init (creates the user), WordPress init (`wp config create`) |
+| `db_root_password.txt` | mariadb | MariaDB init, healthcheck |
+| `wp_admin_password.txt` | wordpress | `wp core install` |
+| `wp_user_password.txt` | wordpress | `wp user create` |
 
 ```bash
-sudo apt update
-sudo apt install -y ca-certificates curl gnupg
-
-sudo install -m 0755 -d /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
-sudo chmod a+r /etc/apt/keyrings/docker.gpg
-
-echo \
-  "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian \
-  $(lsb_release -cs) stable" | \
-  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-
-sudo apt update
-sudo apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
-
-# Add your user to the docker group (avoids using sudo)
-sudo usermod -aG docker $USER
-# Log out and back in for this to take effect
+mkdir -p secrets
+printf '%s' '<password>' > secrets/db_password.txt
+printf '%s' '<password>' > secrets/db_root_password.txt
+printf '%s' '<password>' > secrets/wp_admin_password.txt
+printf '%s' '<password>' > secrets/wp_user_password.txt
 ```
 
----
+Both `secrets/` and `srcs/.env` are listed in `.gitignore`. Never commit a password.
 
-## Project structure
+### Domain name
+
+Add to `/etc/hosts` of the machine running the browser:
 
 ```
-Inception/
-├── Makefile
-├── README.md
-├── USER_DOC.md
-├── DEV_DOC.md
-├── secrets/                         ← passwords, one file per secret (never commit this)
-│   ├── credentials.txt              ← shared password (WP admin, WP user, FTP, Portainer)
-│   ├── db_password.txt              ← MariaDB WordPress user password
-│   └── db_root_password.txt         ← MariaDB root password
-└── srcs/
-    ├── .env                         ← non-sensitive configuration (never commit this)
-    ├── docker-compose.yml
-    └── requirements/
-        ├── nginx/
-        │   ├── Dockerfile
-        │   ├── conf/nginx.conf
-        │   └── tools/init.sh
-        ├── wordpress/
-        │   ├── Dockerfile
-        │   ├── conf/www.conf
-        │   └── tools/init.sh
-        ├── mariadb/
-        │   ├── Dockerfile
-        │   ├── conf/50-server.cnf
-        │   └── tools/init.sh
-        └── bonus/
-            ├── redis/
-            │   ├── Dockerfile
-            │   └── conf/redis.conf
-            ├── ftp/
-            │   ├── Dockerfile
-            │   ├── conf/vsftpd.conf
-            │   └── tools/init.sh
-            ├── adminer/
-            │   ├── Dockerfile
-            │   └── tools/init.sh
-            ├── portainer/
-            │   ├── Dockerfile
-            │   └── tools/init.sh
-            └── website/
-                ├── Dockerfile
-                ├── conf/nginx.conf
-                └── site/
-                    ├── index.html
-                    ├── style.css
-                    └── script.js
+127.0.0.1   cbezenco.42.fr
 ```
 
----
+## 2. Build and launch
 
-## Setting up the environment from scratch
+### With the Makefile
 
-### 1. Clone the repository
+| Command | Effect |
+|---|---|
+| `make` / `make up` | Create `/home/$USER/data/{mariadb,wordpress}` then `docker compose up --build -d` |
+| `make down` | `docker compose down` (data kept) |
+| `make re` | `down` then `up` |
+| `make clean` | `docker compose down --volumes --rmi all` (project only) |
+| `make fclean` | `clean`, then delete `/home/$USER/data` |
 
-
-### 2. Create the `.env` file
-
-The `.env` file is not tracked by Git. It only holds **non-sensitive** configuration — passwords are handled separately via Docker secrets (see step 3).
+### With Docker Compose directly
 
 ```bash
-# srcs/.env
+mkdir -p ~/data/mariadb ~/data/wordpress     # the directories must exist
+docker compose -f srcs/docker-compose.yml up --build -d
+docker compose -f srcs/docker-compose.yml down
+docker compose -f srcs/docker-compose.yml config   # validate and print the resolved file
+```
 
-# Domain
-DOMAIN_NAME=cbezenco.42.fr
+### Startup order
 
-# MariaDB
-DB_NAME=wordpress
-DB_USER=wp_user
+`mariadb` has a healthcheck (`mysqladmin ping` using the root secret). `wordpress` waits for it with `depends_on: condition: service_healthy`, and `nginx` waits for `wordpress`.
+
+## 3. Manage containers and volumes
+
+```bash
+docker compose -f srcs/docker-compose.yml ps              # status
+docker compose -f srcs/docker-compose.yml logs -f nginx   # follow the logs of a service
+docker exec -it wordpress bash                            # shell in a container
+docker compose -f srcs/docker-compose.yml restart nginx   # restart one service
+docker compose -f srcs/docker-compose.yml up --build -d nginx   # rebuild one service
 
 # WordPress
-WP_TITLE=My Inception Site
-WP_ADMIN=cbezenco_admin
-WP_ADMIN_EMAIL=admin@cbezenco.42.fr
-WP_USER=cbezenco_user
-WP_USER_EMAIL=user@cbezenco.42.fr
+docker exec wordpress wp user list --allow-root
+docker exec wordpress wp option get siteurl --allow-root
 
-# Redis
-WP_REDIS_HOST=redis
-WP_REDIS_PORT=6379
+# Database
+docker exec -it mariadb sh -c 'mysql -u root -p"$(cat /run/secrets/db_root_password)"'
 
-# FTP
-FTP_USER=ftpuser
-```
-
-> ⚠️ The WordPress admin username must **not** contain the word `admin`.
-
-### 3. Create the secrets files
-
-Passwords are **not** stored in `.env`. Each one lives in its own plain-text file under `secrets/` at the project root, declared in `docker-compose.yml` under the top-level `secrets:` key and mounted read-only inside containers at `/run/secrets/<name>`:
-
-```bash
-# secrets/credentials.txt
-# Shared password, used for: WordPress admin, WordPress regular user,
-# the FTP account, and the Portainer admin login
-echo -n "your_shared_password" > secrets/credentials.txt
-
-# secrets/db_password.txt — MariaDB WordPress user password
-echo -n "your_db_password" > secrets/db_password.txt
-
-# secrets/db_root_password.txt — MariaDB root password
-echo -n "your_db_root_password" > secrets/db_root_password.txt
-```
-
-Each `init.sh` reads the value it needs with `cat /run/secrets/<name>` instead of relying on an environment variable — for example, `mariadb/tools/init.sh` does `DB_PASSWORD=$(cat /run/secrets/db_password)` before creating the WordPress database user, and the MariaDB `healthcheck` in `docker-compose.yml` reads `/run/secrets/db_root_password` the same way.
-
-> ⚠️ `secrets/` must never be committed to Git — make sure it's listed in `.gitignore` alongside `.env`.
-
-### 4. Configure your hosts file
-
-Add the domain to your system hosts file so the browser can resolve it locally:
-
-```bash
-sudo nano /etc/hosts
-# Add this line:
-127.0.0.1   cbezenco.42.fr
-```
-
-On Windows (if accessing from the host machine):
-```
-C:\Windows\System32\drivers\etc\hosts
-# Add:
-127.0.0.1   cbezenco.42.fr
-```
-
----
-
-## Building and launching the project
-
-### Using the Makefile (recommended)
-
-```bash
-# Build all images and start all containers
-make
-
-# Stop all containers (data is preserved)
-make down
-
-# Restart everything (stop + start)
-make re
-
-# Remove containers and all data directories
-make clean
-
-# Full cleanup: containers, images, volumes, data
-make fclean
-```
-
-### Using Docker Compose directly
-
-```bash
-# Build and start
-docker compose -f srcs/docker-compose.yml up --build -d
-
-# Stop
-docker compose -f srcs/docker-compose.yml down
-
-# Rebuild a single service
-docker compose -f srcs/docker-compose.yml up --build -d nginx
-```
-
----
-
-## Managing containers
-
-### View all containers and their status
-```bash
-docker compose -f srcs/docker-compose.yml ps
-```
-
-### View logs
-```bash
-# All services
-docker compose -f srcs/docker-compose.yml logs
-
-# Single service with live follow
-docker compose -f srcs/docker-compose.yml logs -f wordpress
-
-# Last 50 lines
-docker compose -f srcs/docker-compose.yml logs --tail=50 mariadb
-```
-
-### Execute a command inside a container
-```bash
-# Open a bash shell inside wordpress
-docker exec -it wordpress bash
-
-# Run a WP-CLI command
-docker exec -it wordpress wp plugin list --allow-root
-
-# Connect to MariaDB
-docker exec -it mariadb mysql -u root -p
-```
-
-### Restart a single service
-```bash
-docker compose -f srcs/docker-compose.yml restart nginx
-```
-
-### Rebuild a single service after changes
-```bash
-docker compose -f srcs/docker-compose.yml up --build -d <service>
-```
-
----
-
-## Managing volumes
-
-### List all volumes
-```bash
-docker volume ls
-```
-
-You should see:
-```
-srcs_mariadb_data
-srcs_wordpress_data
-srcs_portainer_data
-```
-
-### Inspect a volume
-```bash
-docker volume inspect srcs_mariadb_data
-```
-
-### Remove all volumes (full reset)
-```bash
-docker volume rm $(docker volume ls -q)
-```
-
-> ⚠️ This will delete all persistent data. Always run `make fclean` first to stop containers before removing volumes.
-
----
-
-## Where data is stored and how it persists
-
-All persistent data is stored on the **host machine** (or VM) using bind mounts:
-
-| Service | Host path | Container path |
-|---|---|---|
-| MariaDB | `~/data/mariadb` | `/var/lib/mysql` |
-| WordPress | `~/data/wordpress` | `/var/www/wordpress` |
-| Portainer | `~/data/portainer` | `/data/portainer` |
-
-### How persistence works
-
-When a container is stopped or removed, the data in these host directories is **not deleted**. When the container restarts, Docker remounts the same directories and the service picks up exactly where it left off.
-
-The only way to lose data is to explicitly delete these directories:
-```bash
-sudo rm -rf ~/data/mariadb
-sudo rm -rf ~/data/wordpress
-sudo rm -rf ~/data/portainer
-```
-
-This is what `make clean` and `make fclean` do.
-
----
-
-## Useful Docker commands for debugging
-
-```bash
-# View all images built by the project
-docker images | grep srcs
-
-# Inspect the inception network
+# Network and volumes
+docker network ls
 docker network inspect srcs_inception
-
-# Check resource usage of all containers
-docker stats
-
-# View the full logs of a crashed container
-docker compose -f srcs/docker-compose.yml logs mariadb 2>&1 | tail -50
-
-# Check if a port is open on the host
-ss -tlnp | grep 443
-
-# Test HTTPS from the terminal
-curl -vk https://cbezenco.42.fr
-
-# Test Redis connection
-docker exec -it redis redis-cli ping
-
-# Monitor Redis cache activity in real time
-docker exec -it redis redis-cli MONITOR
-
-# Check WordPress Redis status
-docker exec -it wordpress wp redis status --allow-root
+docker volume ls
+docker volume inspect srcs_wordpress_data      # "device" must be /home/<login>/data/wordpress
 ```
+
+Docker Compose prefixes the names of the network and the volumes with the project name (`srcs`, the folder of the compose file).
+
+## 4. Where the data is stored and how it persists
+
+| Data | Volume | Host path | Container path |
+|---|---|---|---|
+| Database | `srcs_mariadb_data` | `/home/<login>/data/mariadb` | `/var/lib/mysql` |
+| WordPress files (core, themes, plugins, uploads, `wp-config.php`) | `srcs_wordpress_data` | `/home/<login>/data/wordpress` | `/var/www/wordpress` (read-only in nginx) |
+
+The volumes are Docker **named volumes** created with the `local` driver and `driver_opts` (`type: none`, `o: bind`, `device: ...`): Docker manages them, but the content is stored in `/home/<login>/data` on the host.
+
+Persistence:
+
+- `make down` / `make re` / a reboot keep the data: the same volumes are re-attached at the next start.
+- The init scripts are **idempotent**: MariaDB only initialises when the database does not exist, and WordPress only downloads, configures and installs what is missing. A restart never overwrites existing data.
+- `make fclean` deletes the data. After that, the next `make` starts from a clean state.
+
+> A volume keeps its content between builds. When you change a secret, a `.env` value or an init script, the change is **not** applied to an existing volume: reset the data (`make fclean`, or `sudo rm -rf ~/data`).

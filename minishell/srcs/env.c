@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/04 12:25:29 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/12/08 11:48:55 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/03 14:18:58 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,4 +22,5 @@ void	ft_env(t_data *data)
 		printf("%s\n", data->envp[i]);
 		i++;
 	}
+	exit_status(0, 1);
 }

@@ -1,15 +1,13 @@
 FROM debian:bookworm-slim
 
-RUN apt-get update && apt-get install -y \
-    mariadb-server \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        mariadb-server \
     && rm -rf /var/lib/apt/lists/*
 
 COPY conf/my.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
-
-COPY tools/init.sh /init.sh
-
-RUN chmod +x /init.sh
+COPY tools/init.sh /usr/local/bin/init.sh
+RUN chmod +x /usr/local/bin/init.sh
 
 EXPOSE 3306
 
-ENTRYPOINT ["/init.sh"]
+ENTRYPOINT [ "/usr/local/bin/init.sh" ]

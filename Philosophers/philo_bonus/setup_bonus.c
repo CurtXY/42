@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 11:28:17 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/11 10:32:03 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/16 16:17:48 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,23 @@ void	free_rest(t_philo **philos, int nb)
 	free(philos);
 }
 
+void	setup_sem(t_data *data)
+{
+	sem_unlink("/forks");
+	sem_unlink("/general");
+	sem_unlink("/output");
+	data->forks = sem_open("/forks", O_CREAT, 0660, data->nb_philo);
+	data->general = sem_open("/general", O_CREAT, 0660, 1);
+	data->output = sem_open("/output", O_CREAT, 0660, 1);
+	if (data->forks == SEM_FAILED || data->general == SEM_FAILED
+		|| data->output == SEM_FAILED)
+	{
+		printf("Error with the semaphores\n");
+		free_all(data);
+		exit(1);
+	}
+}
+
 int	help_philos(t_data *data, char **argv, int i)
 {
 	t_philo		*philo;
@@ -33,6 +50,7 @@ int	help_philos(t_data *data, char **argv, int i)
 	if (!philo)
 	{
 		free_rest(data->philos, i);
+		data->freed = 1;
 		return (1);
 	}
 	philo->id = i + 1;
@@ -55,6 +73,7 @@ int	create_philos(t_data *data, char **argv)
 
 	i = 0;
 	nb_philo = ft_atoi(argv[1]);
+	data->freed = 0;
 	data->philos = malloc(sizeof(t_philo *) * (nb_philo + 1));
 	if (!data->philos)
 		return (1);
@@ -67,12 +86,6 @@ int	create_philos(t_data *data, char **argv)
 	data->philos[i] = NULL;
 	data->nb_philo = nb_philo;
 	data->t_die = ft_atoi(argv[2]);
-	data->forks = sem_open("/forks", O_CREAT, 0660, nb_philo);
-	if (data->forks == SEM_FAILED)
-	{
-		printf("Error with the semaphores\n");
-		free_all(data);
-		exit(1);
-	}
+	setup_sem(data);
 	return (0);
 }

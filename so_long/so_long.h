@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/07 11:29:50 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/14 14:35:58 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/17 11:07:59 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,17 +20,6 @@
 # include <sys/time.h>
 # include <time.h>
 
-typedef struct s_e_img
-{
-	void	*e_0;
-	void	*e_1;
-	void	*e_2;
-	void	*e_3;
-	void	*e_4;
-	void	*e_5;
-	void	*e_6;
-}	t_e_img;
-
 typedef struct s_core
 {
 	void	*mlx;
@@ -38,7 +27,7 @@ typedef struct s_core
 	void	*p_img;
 	void	*w_img;
 	void	*c_img;
-	t_e_img	e_img;
+	void	*e_img;
 	void	*f_img;
 	int		p_x;
 	int		p_y;
@@ -71,6 +60,10 @@ int		valid_path(char **map);
 void	setup_core(t_core *core, char **map);
 int		get_total_c(char **map);
 void	create_window(t_core *core);
+void	start_display(char **map);
+
+void	update_map(t_core *core, int old_x, int old_y);
+void	update_window_and_map(t_core *core, int old_x, int old_y);
 
 void	free_map(char **map);
 void	free_img(t_core *core);

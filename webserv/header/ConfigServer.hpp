@@ -6,7 +6,7 @@
 /*   By: strieste <strieste@student.42.ch>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/25 12:51:30 by strieste          #+#    #+#             */
-/*   Updated: 2026/06/18 15:31:26 by strieste         ###   ########.fr       */
+/*   Updated: 2026/06/30 12:10:21 by strieste         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,9 +17,11 @@
 # include <set>
 # include <string>
 # include <vector>
-# include <cstdlib>	// std::atoi
+# include <cstdlib>
+# include <cstddef>
 # include <iostream>
 # include <exception>
+# include <stdexcept>
 # include <netinet/in.h>
 # include <sys/socket.h>
 # include "ConfigLocation.hpp"
@@ -33,48 +35,59 @@
 class ConfigServer
 {
 	public:
+		/*	Default	*/
 		ConfigServer();
-		// ConfigServer(std::string const &file);
-		ConfigServer(ConfigServer const &copy);
 		~ConfigServer();
+		ConfigServer(ConfigServer const &copy);
 		ConfigServer&	operator=(ConfigServer const &copy);
 
-		int	GetPort();
-		int	GetSocket();
-		int	GetMaxBodySize();
-		std::string&	GetRoot();
-		std::string&	GetIndex();
-		std::string&	GetServerName();
-		std::string		GetErrorPages(int number);
-		std::map<int, std::string>&	GetMapError();
-		ConfigLocation&	GetConfigLocation(int index);
-		sockaddr_in&	GetSockAddr(void);
-		int	GetNumberLocation(void);
-		std::string	GetPortStr( void );
+		/*	Getter	*/
 
-		void	FillConfigServer(std::vector<std::string> &serverChunk);
-		void	SetConfigServer(std::string &str, char iD);
-		void	CleanSetError();
-		int		FindLocationPath(std::string const &path);
-		void	AddConfigLocation(ConfigLocation &config);
+		int	GetPort( void );
+		int	GetSocket( void );
+		int	GetMaxBodySize( void );
+		int	GetNumberLocation(void);
+
+		std::string&	GetRoot( void );
+		std::string		GetHost( void );
+		std::string&	GetIndex( void );
+		sockaddr_in&	GetSockAddr(void);
+		std::string		GetPortStr( void );
+		std::string&	GetServerName( void );
+		std::string		GetErrorPages(int number);
+		ConfigLocation&	GetConfigLocation(int index);
+		std::map<int, std::string>&	GetMapError( void );
+
+		/*	Setter	*/
 
 		void	SetPort(int port);
 		void	SetSocket(int socket);
+		void	SetHost(std::string host);
 		void	SetPortStr(std::string port);
 		void	SetMaxBodySize(int BodySize);
-		void	SetRoot(std::string const &rootPath);
 		void	SetIndex(std::string const &index);
-		void	SetServerName(std::string const &ServerName);
+		void	SetSockAddr(struct sockaddr_in ptr);
+		void	SetRoot(std::string const &rootPath);
 		void	SetErrorPages(std::string errorPage);
+		void	SetServerName(std::string const &ServerName);
 		void	SetConfigLocation(ConfigLocation const &config);
+
+		/*	Function	*/
+		void	CleanSetError( void );
+		int		FindLocationPath(std::string const &path);
+		void	AddConfigLocation(ConfigLocation &config);
+		void	SetConfigServer(std::string &str, char iD);
+		void	FillConfigServer(std::vector<std::string> &serverChunk);
 
 	private:
 		int	_port;
 		int	_socket;
 		int	_maxBodySize;
 		int	_numberLocation;
-		std::string	_portStr;
+
+		std::string	_host;
 		std::string	_index;
+		std::string	_portStr;
 		std::string	_rootPath;
 		std::string	_serverName;
 		struct sockaddr_in	_sockAddress;
@@ -84,6 +97,6 @@ class ConfigServer
 };
 
 void	ClearSpace(std::string &str);
-int	EndChunk(std::vector<std::string> &fileArray, unsigned int index);
+int		EndChunk(std::vector<std::string> &fileArray, unsigned int index);
 
 #endif

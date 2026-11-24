@@ -3,16 +3,41 @@
 /*                                                        :::      ::::::::   */
 /*   pwd.c                                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: strieste <strieste@student.42.ch>          +#+  +:+       +#+        */
+/*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/04 10:22:29 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/12/29 13:11:23 by strieste         ###   ########.fr       */
+/*   Updated: 2026/02/03 14:25:23 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "header.h"
 
-char	*get_pwd(char **envp)
+static char	*get_pwd(char **envp);
+
+void	ft_pwd(t_data *data)
+{
+	char	*buf;
+
+	if (data->cmd_lst->args[1] == NULL)
+	{
+		buf = get_pwd(data->envp);
+		if (!buf)
+		{
+			exit_status(1, 1);
+			ft_putstr_fd("Msh: pwd : no PWD env found\n", 2);
+			return ;
+		}
+		printf("%s\n", buf);
+		exit_status(0, 1);
+	}
+	else
+	{
+		printf("%s\n", get_pwd(data->envp));
+		exit_status(0, 1);
+	}
+}
+
+static char	*get_pwd(char **envp)
 {
 	char	*temp;
 	int		i;
@@ -32,27 +57,4 @@ char	*get_pwd(char **envp)
 		return (temp);
 	temp = ft_strchr(temp, '/');
 	return (temp);
-}
-
-void	ft_pwd(t_data *data)
-{
-	char	*buf;
-
-	if (data->cmd_lst->args[1] == NULL)
-	{
-		buf = get_pwd(data->envp);
-		if (!buf)
-		{
-			g_exit_status = 1;
-			printf("pwd : no PWD env found\n");
-			return ;
-		}
-		printf("%s\n", buf);
-	}
-	else
-	{
-		g_exit_status = 0;
-		printf("%s\n", get_pwd(data->envp));
-		// printf("pwd : too many arguments\n");
-	}
 }

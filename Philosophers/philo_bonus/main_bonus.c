@@ -6,66 +6,43 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 08:40:53 by cbezenco          #+#    #+#             */
-/*   Updated: 2026/02/11 16:40:40 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/16 14:44:20 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "philo_bonus.h"
 
-void	new_usleep(long msec)
+void	print_message(int type, t_data *data, int id)
 {
-	long	curr;
-
-	curr = get_curr_time();
-	while (get_curr_time() < curr + msec)
-		usleep(10);
+	sem_wait(data->output);
+	if (type == 1)
+		printf("%li %i has taken a fork\n",
+			get_timestamp(data), id);
+	else if (type == 2)
+		printf("%li %i is eating\n", get_timestamp(data), id);
+	else if (type == 3)
+		printf("%li %i is sleeping\n",
+			get_timestamp(data), id);
+	else if (type == 4)
+		printf("%li %i is thinking\n",
+			get_timestamp(data), id);
+	else if (type == 5)
+		printf("%li %i died\n",
+			get_timestamp(data), id);
+	else if (type == 6)
+		printf("Miam ! That was delicious !\n");
+	sem_post(data->output);
 }
 
-long	get_curr_time(void)
+int	is_dead(t_philo *philo)
 {
-	struct timeval	curr;
-
-	gettimeofday(&curr, NULL);
-	return ((curr.tv_sec * 1000) + (curr.tv_usec / 1000));
-}
-
-int	check_death(long l_meal, useconds_t t_die)
-{
-	long	curr;
-
-	curr = get_curr_time();
-	if ((curr - l_meal) >= t_die)
-		return (1);
-	return (0);
-}
-
-void	propage_death(t_data *data)
-{
-	int	i;
-
-	i = 0;
-	while (data->philos[i] && data->nb_philo)
+	sem_wait(philo->data->general);
+	if (!philo->dying)
 	{
-		data->philos[i]->dying = 1;
-		i++;
-	}
-}
-
-int	check_meals(t_philo **philos, int limit)
-{
-	int	i;
-	int	full;
-
-	i = 0;
-	full = 0;
-	while (philos[i])
-	{
-		if (philos[i]->meals >= limit)
-			full += 1;
-		i++;
-	}
-	if (philos[0]->data->nb_philo == full)
+		sem_post(philo->data->general);
 		return (1);
+	}
+	sem_post(philo->data->general);
 	return (0);
 }
 
@@ -80,7 +57,6 @@ int	launch_philo_threads(t_data *data, int nb_philo)
 				NULL, philo_routine, data->philos[i]))
 			return (1);
 		i++;
-		usleep(1);
 	}
 	return (0);
 }
@@ -109,19 +85,22 @@ int	main(int argc, char **argv)
 	t_data	data;
 
 	if (argc < 5 || argc > 6)
-		return (0);
+	{
+		printf("Correct format : ./philo nb_philo time_to_die time_to_eat"
+			" time_to_sleep [nb_times_must_eat]\n");
+		return (1);
+	}
 	if (argc == 5)
 		data.meal_restrict = 0;
 	else if (argc == 6)
 		data.meal_restrict = ft_atoi(argv[5]);
-	if (check_argv(argv))
-		return (0);
-	sem_unlink("/forks");
+	if (check_argv(argv, argc))
+		return (1);
 	data.timer = get_curr_time();
 	if (create_philos(&data, argv))
 	{
 		free_all(&data);
-		return (0);
+		return (1);
 	}
 	launch_threads(&data, data.nb_philo);
 	free_all(&data);

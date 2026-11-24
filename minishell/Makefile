@@ -12,10 +12,12 @@ OBJ_DIR = objets/
 VPATH = srcs
 
 
-SRCS = main.c init_struct.c ft_clean.c parsing_v1.c token_count.c \
-	tokenizer.c input_check.c cd.c echo.c env.c exit.c export.c pwd.c \
-	unset.c env_var.c env_var_2.c fill_lst.c heredoc.c execve.c redir.c lst_tools.c \
-	tool.c tool_v1.c builtin.c input_check_v1.c utils_token.c utils_fill_lst.c
+SRCS = main.c init_struct.c clean.c find_path.c token_count.c \
+	tokenizer.c syntax_check.c cd.c echo.c env.c exit.c export.c pwd.c \
+	unset.c fill_lst.c heredoc.c execve.c redir.c lst_tools.c \
+	tool.c tool_v1.c builtin.c utils_token.c utils_fill_lst.c \
+	export_v1.c expand_var.c utils_exec.c loop_expand_var.c \
+	signal.c
 
 SRCS_PATH = ${addprefix srcs/, ${SRCS}}
 INCLUDES_PATH = ${addprefix includes/, ${INCLUDES}}
@@ -43,13 +45,13 @@ ${LIBFT_A}:
 #                                           RULES CLEAN                                                         #
 #################################################################################################################
 clean:
-	rm -rf ${OBJ_DIR}/ ${OBJS} ${OBJ_DIR_BONUS}/ ${OBJS_BONUS}
+	rm -rf ${OBJ_DIR}/ ${OBJS}
 
 clean_lib:
 	@make clean -C ${LIBFT}
 
 fclean: clean
-	rm -rf ${NAME} ${BONUS_NAME} ${LIBFT_A}
+	rm -rf ${NAME} ${LIBFT_A}
 
 fclean_lib: clean_lib
 	@make fclean -C ${LIBFT}
@@ -60,21 +62,4 @@ re: fclean fclean_lib all
 #                                           NO RELINK                                                           #
 #################################################################################################################
 
-.PHONY: all clean fclean re clean_lib fclean_lib bonus
-
-#################################################################################################################
-#                                           BONUS	                                                            #
-#################################################################################################################
-BONUS_NAME =
-
-OBJS_BONUS = ${addprefix ${OBJ_DIR_BONUS}/,${SRCS_BONUS:.c=.o}}
-OBJ_DIR_BONUS = objets_bonus
-
-${OBJ_DIR_BONUS}/%.o: %.c ${INCLUDES}
-	@mkdir -p ${OBJ_DIR_BONUS}
-	${CC} ${FLAGS} -c $< -o $@
-
-${BONUS_NAME}: ${OBJS_BONUS}
-	${CC} ${FLAGS} ${OBJS_BONUS} ${LIB} ${EXTRA} -I ${INCLUDES} -o ${BONUS_NAME}
-
-bonus: ${MINILIBX_A} ${LIBFT_A} ${BONUS_NAME}
+.PHONY: all clean fclean re clean_lib fclean_lib

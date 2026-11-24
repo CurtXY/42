@@ -1,5 +1,4 @@
 # include "../header/Request.hpp"
-#include <cstddef>
 
 Request::Request() {
 	_isCGI = false;
@@ -19,6 +18,18 @@ Request& Request::operator=(const Request& other) {
 		_isCGI = other._isCGI;
     }
     return (*this);
+}
+
+std::string Request::getCookie( void )
+{
+    std::map<std::string, std::string>::iterator it = _headers.find("Cookie");
+    if (it == _headers.end())
+        return ("");
+    size_t  pos = it->second.find("=");
+    if (pos == std::string::npos)
+        return ("");
+    std::string value = it->second.substr(pos + 1);
+    return (value);
 }
 
 Request::~Request() {}
@@ -42,8 +53,7 @@ Request::Request(std::string buff) {
         throw std::runtime_error("400 Error: Empty Request");
 
     std::string first_line = req.substr(0, req.find_first_of('\n'));
-    //std::cout << req << std::endl << std::endl;
-    //method
+
     if (first_line.find("GET") != first_line.npos) {
         _method = first_line.substr(0, 3);
     }
@@ -55,14 +65,13 @@ Request::Request(std::string buff) {
     }
     else
         checkMethod(first_line);
-    //path
+
     if (first_line.find_first_of('/') != std::string::npos)
         _path = first_line.substr(first_line.find_first_of('/'), first_line.find_last_of(' ') - (first_line.find_first_of('/')));
     else
         throw std::runtime_error("400 Error: No Path");
-    //std::cout << _path << " <-- just here" << std::endl;
 
-    //headers
+
     fillHeaders(req);
     if (_headers.find("Host") == _headers.end()) {
         throw (std::runtime_error("400 Error: No Host"));
@@ -70,26 +79,18 @@ Request::Request(std::string buff) {
     else if (_headers.find("Host")->second == "")
         throw (std::runtime_error("400 Error: No Host"));
 
-	//	CGI Check
+
     size_t  pos = _path.find_last_of('.');
     if (pos != std::string::npos) {
         size_t  queryPos = _path.find('?', pos);
         std::string extension = _path.substr(pos, queryPos - pos);
-        if (extension == ".py") {
+        if (extension == ".py" || extension == ".php") {
             _isCGI = true;
             return ;
         }
     }
-	// size_t	pos = _path.find_first_of(".");
-	// if (pos != std::string::npos) {
-	// 	std::string extension = _path.substr(pos,_path.size());
-	// 	if (extension == ".py") {
-	// 		_isCGI = true;
-	// 		return ;
-	// 	}
-	// }
 
-    //body
+
     size_t body_pos = req.find("\r\n\r\n");
     if (body_pos == std::string::npos) {
         body_pos = req.find("\n\n");

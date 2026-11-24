@@ -3,155 +3,112 @@
 /*                                                        :::      ::::::::   */
 /*   heredoc.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: strieste <strieste@student.42.ch>          +#+  +:+       +#+        */
+/*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/12/15 11:02:01 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/12/31 13:54:35 by strieste         ###   ########.fr       */
+/*   Created: 2026/01/20 19:54:55 by strieste          #+#    #+#             */
+/*   Updated: 2026/02/03 14:23:51 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "header.h"
 
-char	*expand_line(char *line, t_data *data);
+static int	handle_heredoc(char *delimiter, t_data *data);
+static int	should_expand_heredoc(char *delimiter);
+static int	run_heredoc(char *delimiter, t_data *data);
+static void	loop_heredoc(int fd, int expand, char *delimiter, t_data *data);
 
-// void	exec_heredoc_cmd(int here_fd, t_cmd *here_cmd, t_data *data)
-// {
-// 	pid_t	child;
-// 	int		pipefd[2];
-// 	//char	*buf;
-// 	//int		numread;
-// 	//char	*res;
-// 	//int		total;
-
-// 	pipe(pipefd);
-// 	child = fork();
-// 	if (child == 0)
-// 	{
-// 		dup2(here_fd, 0);
-// 		close(here_fd);
-// 		//dup2(pipefd[1], 1); // RECHECK CETTE MERDE LAAAAAAAAA ^^
-// 		//close(pipefd[0]);
-// 		//here_cmd->args = ft_split(here_cmd->args[0], ' ');
-// 		here_cmd->args[0] = find_path(here_cmd->args[0], data->path);
-// 		if (execve(here_cmd->args[0], here_cmd->args, data->envp) == -1)
-// 			printf("fin de carriere\n");
-// 	}
-// 	close(pipefd[1]);
-// 	wait(&child);
-// 	// numread = -1;
-// 	// res = "";
-// 	// total = 0;
-// 	// buf = malloc(101);
-// 	// while (numread != 0)
-// 	// {
-// 	// 	numread = read(pipefd[0], buf, 100);
-// 	// 	printf("%i\n", numread);
-// 	// 	total += numread;
-// 	// 	if (numread == -1)
-// 	// 		printf("la poisse\n");
-// 	// 	else if (numread == 0)
-// 	// 		break ;
-// 	// 	buf[total + 1] = 0;
-// 	// 	res = ft_strjoin(res, buf);
-// 	// }
-// 	// free(buf);
-// 	// printf("%s\n", res);
-// }
-
-char	*delimiter_in_input(char *input)
+int	heredoc_check(char **array, t_data *data)
 {
-	int		i;
-	int		j;
-	char	*del;
+	int	i;
 
 	i = 0;
-	while (input[i] == ' ')
+	while (array[i])
+	{
+		if (i > 0 && !ft_strncmp(array[i - 1], "<<", 3))
+		{
+			if (handle_heredoc(array[i], data) == -1)
+				return (-1);
+		}
 		i++;
-	j = i;
-	while (ft_isascii(input[j]) && input[j] != ' ' && input[j] != '<')
-		j++;
-	del = ft_substr(input, i, j);
-	input += j + i;
-	return (del);
+	}
+	return (0);
 }
 
-void	heredoc(char *input, t_data *data)
+static int	handle_heredoc(char *delimiter, t_data *data)
 {
-	char	*delimiter;
-	char	*line;
-	char	*res;
-	int		fd;
+	pid_t	pid;
+	int		status;
 
+	signal(SIGINT, SIG_IGN);
+	signal(SIGQUIT, SIG_IGN);
+	pid = fork();
+	if (pid < 0)
+		return (ft_putstr_fd("Msh: Fork PID\n", 2), -1);
+	if (pid == 0)
+	{
+		signal(SIGINT, sigheredoc);
+		run_heredoc(delimiter, data);
+		exit(0);
+	}
+	waitpid(pid, &status, 0);
+	signal(SIGINT, sighandler);
+	if (WIFEXITED(status) && WEXITSTATUS(status) == 130)
+	{
+		exit_status(130, 1);
+		return (-1);
+	}
+	return (0);
+}
+
+static int	run_heredoc(char *delimiter, t_data *data)
+{
+	int		fd;
+	int		expand;
+	char	*clean_delimiter;
+
+	expand = should_expand_heredoc(delimiter);
+	clean_delimiter = remove_quote(delimiter);
 	fd = open("/tmp/heredoc", O_RDWR | O_TRUNC | O_CREAT, 0777);
 	if (fd == -1)
-		printf("oups");
-	delimiter = delimiter_in_input(input);
+		return (ft_putstr_fd("Msh: Error open fd\n", 2), -1);
+	loop_heredoc(fd, expand, clean_delimiter, data);
+	close(fd);
+	free(clean_delimiter);
+	return (0);
+}
+
+static void	loop_heredoc(int fd, int expand, char *delimiter, t_data *data)
+{
+	char	*line;
+
 	while (1)
 	{
 		line = readline("heredoc> ");
-		if (ft_strncmp(line, delimiter, ft_strlen(line)) == 0)
+		if ((!line || ft_strncmp(line, delimiter, ft_strlen(line)) == 0)
+			&& ft_strlen(line) > 0)
 		{
 			free(line);
-			close(fd);
 			break ;
 		}
-		res = expand_line(line, data);
-		write(fd, res, ft_strlen(res));
+		if (expand)
+			line = expand_token(line, data);
+		write(fd, line, ft_strlen(line));
 		write(fd, "\n", 1);
 		free(line);
-		free(res);
 	}
-	free(delimiter);
+	return ;
 }
 
-char	*expand_line(char *line, t_data *data)
+static int	should_expand_heredoc(char *delimiter)
 {
-	char	**exp_vars;
-	int		dollars;
-	int		i;
-	char	*res;
+	int	i;
 
 	i = 0;
-	dollars = count_dollars(line);
-	if (dollars == 0)
-		return (ft_strdup(line));
-	exp_vars = ft_split_dollars(line, dollars);
-	while (exp_vars[i])
+	while (delimiter[i])
 	{
-		if (exp_vars[i][0] == '$' && exp_vars[i][1] == '(')
-			exp_vars[i] = expand_command_value(exp_vars[i], data);
-		else if (exp_vars[i][0] == '$')
-			exp_vars[i] = expand_var_value(exp_vars[i], data);
+		if (delimiter[i] == '\'' || delimiter[i] == '\"')
+			return (0);
 		i++;
 	}
-	res = ft_unsplit(exp_vars);
-	return (res);
+	return (1);
 }
-
-// char	*delimiter_in_input(char *input)
-// {
-// 	int	i;
-// 	int j;
-// 	char	*del;
-
-// 	i = 0;
-// 	// while (input[i])
-// 	// {
-// 	// 	if (input[i] == '<')
-// 	// 	{
-// 	// 		while (input[i] == '<' || input[i] == ' ')
-// 	// 			i++;
-// 	// 		j = i;
-// 	// 		break ;
-// 	// 	}
-// 	// 	i++;
-// 	// }
-// 	while (input[i] == ' ')
-// 		i++;
-// 	j = i;
-// 	while (ft_isascii(input[j]) && input[j] != ' ' && input[j] != '<')
-// 		j++;
-// 	del = ft_substr(input, i, j);
-// 	input += j + i;
-// 	return (del);
-// }

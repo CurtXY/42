@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/03 11:38:42 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/05 14:59:19 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/10 10:18:55 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,9 +70,11 @@ void	prepare_stacks(char **argv, int *stack_a, int *stack_b, int zero)
 	int		size;
 
 	array = ft_split(argv[1], ' ');
-	if (!check_argv(array, 1) || !check_dup(array, 1) || !check_int(array, 1))
+	if (!check_argv(array, 1) || !check_dup(array, 1) || !check_int(array, 1)
+		|| array[0] == NULL)
 	{
 		ft_putstr_fd("Error\n", 2);
+		free(array);
 		return ;
 	}
 	stack_a = create_stack_a_alt(arr_len(array), array);

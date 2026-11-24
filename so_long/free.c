@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 16:31:52 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/16 16:32:57 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/17 11:13:04 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,13 +29,7 @@ void	free_img(t_core *core)
 {
 	mlx_destroy_image(core->mlx, core->p_img);
 	mlx_destroy_image(core->mlx, core->f_img);
-	mlx_destroy_image(core->mlx, core->e_img.e_0);
-	mlx_destroy_image(core->mlx, core->e_img.e_1);
-	mlx_destroy_image(core->mlx, core->e_img.e_2);
-	mlx_destroy_image(core->mlx, core->e_img.e_3);
-	mlx_destroy_image(core->mlx, core->e_img.e_4);
-	mlx_destroy_image(core->mlx, core->e_img.e_5);
-	mlx_destroy_image(core->mlx, core->e_img.e_6);
+	mlx_destroy_image(core->mlx, core->e_img);
 	mlx_destroy_image(core->mlx, core->w_img);
 	mlx_destroy_image(core->mlx, core->c_img);
 	mlx_destroy_image(core->mlx, core->move_img);

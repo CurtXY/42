@@ -1,17 +1,17 @@
 FROM debian:bookworm-slim
 
-RUN apt-get update && apt-get install -y \
-    nginx \
-    openssl \
-    gettext \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        nginx \
+        openssl \
+        gettext-base \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /etc/nginx/sites-enabled/default \
+    && mkdir -p /etc/nginx/ssl
 
-COPY conf/nginx.conf /etc/nginx/sites-available/default
-
-COPY tools/init.sh /init.sh
-RUN chmod +x /init.sh
+COPY conf/nginx.conf /etc/nginx/templates/default.conf.template
+COPY tools/init.sh /usr/local/bin/init.sh
+RUN chmod +x /usr/local/bin/init.sh
 
 EXPOSE 443
 
-ENTRYPOINT ["/init.sh"]
-
+ENTRYPOINT ["/usr/local/bin/init.sh"]

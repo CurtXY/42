@@ -6,113 +6,74 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 09:24:58 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/14 15:09:58 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/18 15:03:13 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "so_long.h"
 
-void	display_map_2(t_core *core, int i, int j)
+int	file_is_ber(char *filename)
 {
-	if ((core->map)[i][j] == '1')
-		mlx_put_image_to_window(core->mlx, core->win,
-			core->w_img, j * core->img_size, i * core->img_size);
-	else if ((core->map)[i][j] == '0')
-		mlx_put_image_to_window(core->mlx, core->win,
-			core->f_img, j * core->img_size, i * core->img_size);
-	else if ((core->map)[i][j] == 'P')
-		mlx_put_image_to_window(core->mlx, core->win,
-			core->p_img, j * core->img_size, i * core->img_size);
-	else if ((core->map)[i][j] == 'C')
-		mlx_put_image_to_window(core->mlx, core->win,
-			core->c_img, j * core->img_size, i * core->img_size);
-	else if ((core->map)[i][j] == 'E')
-		mlx_put_image_to_window(core->mlx, core->win,
-			core->e_img.e_0, j * core->img_size, i * core->img_size);
-}
+	char	*ber;
+	int		i;
+	int		j;
 
-void	display_map(t_core *core)
-{
-	int	i;
-	int	j;
-
+	ber = ".ber";
 	i = 0;
-	while ((core->map)[i])
+	while (filename[i])
 	{
 		j = 0;
-		while ((core->map)[i][j])
+		while (filename[i] == ber[j])
 		{
-			display_map_2(core, i, j);
+			i++;
 			j++;
+			if (filename[i] == 0 && ber[j] == 0)
+				return (1);
 		}
-		i++;
+		i = i - j + 1;
 	}
+	return (0);
 }
 
-void	set_player_pos(t_core *core)
+char	**prep_map(char *filename)
 {
-	int	i;
-	int	j;
+	int		fd;
+	char	buffer[1];
+	char	*file;
+	char	**map;
 
-	i = 0;
-	while ((core->map)[i])
+	fd = open(filename, O_RDONLY);
+	if (fd == -1)
 	{
-		j = 0;
-		while ((core->map)[i][j])
-		{
-			if ((core->map)[i][j] == 'P')
-			{
-				core->p_x = j * core->img_size;
-				core->p_y = i * core->img_size;
-				return ;
-			}
-			j++;
-		}
-		i++;
+		ft_putstr_fd("Error\nCannot open file", 2);
+		close(fd);
+		exit(0);
 	}
-}
-
-void	start_display(char **map)
-{
-	t_core	core;
-
-	setup_core(&core, map);
-	create_window(&core);
-	set_player_pos(&core);
-	display_map(&core);
-	mlx_set_font(core.mlx, core.win,
-		"-sony-fixed-medium-r-normal--24-170-100-100-c-120-iso8859-1");
-	mlx_hook(core.win, 2, (1L << 0), print_key, &core);
-	mlx_hook(core.win, 17, (0L), win_close, &core);
-	mlx_loop_hook(core.mlx, exit_anim, &core);
-	mlx_loop(core.mlx);
+	file = read_file(fd, buffer, filename);
+	map = ft_split(file, '\n');
+	free(file);
+	return (map);
 }
 
 int	main(int argc, char **argv)
 {
-	int		fd;
-	char	buffer[1];
 	char	**map;
-	char	*file;
 
-	if (argc == 2)
+	if (argc != 2)
+		return (0);
+	if (!file_is_ber(argv[1]))
 	{
-		fd = open(argv[1], O_RDONLY);
-		file = read_file(fd, buffer, argv[1]);
-		map = ft_split(file, '\n');
-		free(file);
-		if (!check_map(map))
-		{
-			free_map(map);
-			return (0);
-		}
-		free_map(map);
-		fd = open(argv[1], O_RDONLY);
-		file = read_file(fd, buffer, argv[1]);
-		map = ft_split(file, '\n');
-		free(file);
-		close(fd);
-		start_display(map);
+		ft_putstr_fd("Error\nFile extension false", 2);
+		return (0);
 	}
+	map = prep_map(argv[1]);
+	if (!check_map(map))
+	{
+		free_map(map);
+		return (0);
+	}
+	free_map(map);
+	map = prep_map(argv[1]);
+	start_display(map);
 	return (0);
 }

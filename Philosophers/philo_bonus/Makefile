@@ -2,7 +2,7 @@ NAME = philo_bonus
 CC = cc
 FLAGS = -Wall -Werror -Wextra -g
 
-SRCS = main_bonus.c utils_bonus.c setup_bonus.c routines_bonus.c
+SRCS = main_bonus.c utils_bonus.c setup_bonus.c routines_bonus.c utils_2_bonus.c
 
 OBJS = $(SRCS:%.c=%.o)
 

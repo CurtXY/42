@@ -6,90 +6,47 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/04 11:06:07 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/12/30 11:28:20 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/03 14:23:32 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "header.h"
 
-void	set_new_env_var(t_data *data)
-{
-	int		envp_size;
-	char	**new_envp;
-	int		i;
+static void	set_new_env_var(t_data *data, int index);
+static void	var_setup(t_data *data, int index);
+static int	valid_identifier(char *str);
 
-	i = 0;
-	envp_size = arr_size(data->envp);
-	new_envp = malloc(sizeof(char *) * (envp_size + 2));
-	if (!new_envp)
-		printf("pas bon");
-	while (data->envp[i])
-	{
-		new_envp[i] = ft_strdup(data->envp[i]);
-		i++;
-	}
-	new_envp[i] = ft_strdup(data->cmd_lst->args[1]);
-	new_envp[i + 1] = NULL;
-	free_classic(data->envp);
-	data->envp = new_envp;
-}
-
-int	equal_index(char *str)
+void	ft_export(t_data *data)
 {
 	int	i;
 
-	i = 0;
-	while (str[i])
+	i = 1;
+	if (!data->cmd_lst->args[i])
 	{
-		if (str[i] == '=')
-			return (i);
-		i++;
-	}
-	return (0);
-}
-
-int	change_env_var(t_data *data)
-{
-	int		i;
-	int		eq_i;
-	int		changed;
-
-	i = 0;
-	changed = 0;
-	eq_i = equal_index(data->cmd_lst->args[1]);
-	while (data->envp[i])
-	{
-		if (ft_strncmp(data->cmd_lst->args[1], data->envp[i], eq_i) == 0)
-		{
-			data->envp[i] = ft_strdup(data->cmd_lst->args[1]);
-			changed = 1;
-		}
-		i++;
-	}
-	return (changed);
-}
-
-void	var_setup(t_data *data)
-{
-	int		i;
-
-	i = 0;
-	while (data->cmd_lst->args[1][i])
-	{
-		if (data->cmd_lst->args[1][i] == '=' && data->cmd_lst->args[1][i + 1])
-			return ;
-		i++;
-	}
-	if (data->cmd_lst->args[1][i - 1] == '=')
+		ft_env(data);
 		return ;
-	else if (data->cmd_lst->args[1][i] == '\0')
-		data->cmd_lst->args[1] = ft_strjoin(data->cmd_lst->args[1], "=");
+	}
+	while (data->cmd_lst->args[i])
+	{
+		var_setup(data, i);
+		if (!valid_identifier(data->cmd_lst->args[i]))
+		{
+			exit_status(1, 1);
+			ft_putstr_fd("Msh: not valid identifier\n", 2);
+			i++;
+			continue ;
+		}
+		if (!change_env_var(data, i))
+			set_new_env_var(data, i);
+		i++;
+	}
+	exit_status(0, 1);
 }
 
-int	valid_identifier(char *str)
+static int	valid_identifier(char *str)
 {
 	int	i;
-	int check;
+	int	check;
 
 	i = 1;
 	if (!ft_isalpha(str[0]))
@@ -104,25 +61,53 @@ int	valid_identifier(char *str)
 	return (1);
 }
 
-void	ft_export(t_data *data)
+static void	set_new_env_var(t_data *data, int index)
 {
-	if (!data->cmd_lst->args[1])
+	int		envp_size;
+	char	**new_envp;
+	int		count;
+
+	count = 0;
+	envp_size = arr_size(data->envp);
+	new_envp = malloc(sizeof(char *) * (envp_size + 2));
+	if (!new_envp)
 	{
-		ft_env(data);
+		error_malloc();
+		exit_status(1, 1);
 		return ;
 	}
-	while (data->cmd_lst->args[1])
+	while (data->envp[count])
 	{
-		var_setup(data);
-		if (!valid_identifier(data->cmd_lst->args[1]))
-		{
-			g_exit_status = 1;
-			ft_putstr_fd("not valid identifier\n", 2);
-			data->cmd_lst->args += 1;
-			continue ;
-		}
-		if (!change_env_var(data))
-			set_new_env_var(data);
-		data->cmd_lst->args += 1;
+		new_envp[count] = ft_strdup(data->envp[count]);
+		count++;
+	}
+	new_envp[count] = ft_strdup(data->cmd_lst->args[index]);
+	new_envp[count + 1] = NULL;
+	free_classic(data->envp);
+	data->envp = new_envp;
+}
+
+static void	var_setup(t_data *data, int index)
+{
+	int		count;
+	t_cmd	*current;
+	char	*tmp;
+
+	count = 0;
+	current = data->cmd_lst;
+	while (current->args[index][count])
+	{
+		if (current->args[index][count] == '='
+				&& current->args[index][count + 1])
+			return ;
+		count++;
+	}
+	if (current->args[index][count - 1] == '=')
+		return ;
+	else if (current->args[index][count] == '\0')
+	{
+		tmp = ft_strjoin(current->args[index], "=");
+		free(current->args[index]);
+		current->args[index] = tmp;
 	}
 }

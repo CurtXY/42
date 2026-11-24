@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/03 11:31:00 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/05 15:00:03 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/10 09:52:46 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,6 +75,8 @@ int	get_min(int *stack, int zero)
 		if (min > stack[i])
 			min = stack[i];
 		i++;
+		if (i == size_stack(stack, zero, 0))
+			break ;
 	}
 	return (min);
 }
@@ -112,6 +114,8 @@ int	get_max(int *stack, int zero)
 		if (max < stack[i])
 			max = stack[i];
 		i++;
+		if (i == size_stack(stack, zero, 0))
+			break ;
 	}
 	return (max);
 }

@@ -6,63 +6,99 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/04 15:21:05 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/12/30 11:32:19 by cbezenco         ###   ########.fr       */
+/*   Updated: 2026/02/03 14:29:05 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "header.h"
 
-void	ft_unset_arg(t_data *data)
-{
-	int		i;
-	int		offset;
-	int		envp_size;
-	char	**new_envp;
+static int	ft_len_env(char *str, char *unset);
+static int	is_valid_identifier(char *argument);
+static int	remove_from_env(t_data *data, char *unset, int j);
 
-	i = 0;
-	offset = 0;
-	envp_size = arr_size(data->envp);
-	new_envp = malloc((sizeof(char *) * (envp_size)));
-	if (!new_envp)
-		printf("pas bon\n");
-	while (data->envp[i + offset])
+int	ft_unset(t_data *data)
+{
+	int	i;
+	int	status;
+
+	i = 1;
+	status = 0;
+	if (!data->cmd_lst->args[i])
+		return (0);
+	while (data->cmd_lst->args[i])
 	{
-		if (ft_strncmp(data->envp[i + offset],
-				data->cmd_lst->args[1], ft_strlen(data->cmd_lst->args[1])) == 0)
+		if (!is_valid_identifier(data->cmd_lst->args[i]))
 		{
-			offset += 1;
-			continue ;
+			remove_from_env(data, data->cmd_lst->args[i], 0);
 		}
-		new_envp[i] = ft_strdup(data->envp[i + offset]);
+		else
+		{
+			ft_putstr_fd("Msh: unset: `", 2);
+			ft_putstr_fd(data->cmd_lst->args[i], 2);
+			ft_putendl_fd("': not a valid identifier", 2);
+			status = 1;
+		}
 		i++;
 	}
-	new_envp[i] = NULL;
-	free_classic(data->envp);
-	data->envp = new_envp;
+	return (exit_status(status, 1), status);
 }
 
-int	arg_exist(char *arg, char **envp)
+static int	is_valid_identifier(char *argument)
 {
 	int	i;
 
-	i = 0;
-	while (envp[i])
+	if (!argument || !argument[0])
+		return (1);
+	i = 1;
+	if (!ft_isalpha(argument[0]) && argument[0] != '_')
+		return (1);
+	while (argument[i])
 	{
-		if (ft_strncmp(envp[i], arg, ft_strlen(arg)) == 0)
+		if (!ft_isalnum(argument[i]) && argument[i] != '_')
 			return (1);
 		i++;
 	}
 	return (0);
 }
 
-void	ft_unset(t_data *data)
+static int	remove_from_env(t_data *data, char *unset, int j)
 {
-	if (data->cmd_lst->args[1] == NULL)
-		return ;
-	while (data->cmd_lst->args[1])
+	int		i;
+	int		envp_size;
+	char	**new_envp;
+
+	i = 0;
+	j = 0;
+	envp_size = arr_size(data->envp);
+	new_envp = malloc(sizeof(char *) * envp_size);
+	if (!new_envp)
+		return (error_malloc(), 1);
+	while (data->envp[i + j])
 	{
-		if (arg_exist(data->cmd_lst->args[1], data->envp))
-			ft_unset_arg(data);
-		data->cmd_lst->args += 1;
+		if (!ft_len_env(data->envp[i + j], unset))
+		{
+			j++;
+			continue ;
+		}
+		new_envp[i] = ft_strdup(data->envp[i + j]);
+		i++;
 	}
+	new_envp[i] = NULL;
+	free_classic(data->envp);
+	data->envp = new_envp;
+	return (0);
+}
+
+static int	ft_len_env(char *str, char *unset)
+{
+	int	i;
+	int	len_unset;
+
+	i = 0;
+	len_unset = ft_strlen(unset);
+	while (str[i] && str[i] != '=')
+		i++;
+	if (i == len_unset && ft_strncmp(str, unset, i) == 0)
+		return (0);
+	return (1);
 }

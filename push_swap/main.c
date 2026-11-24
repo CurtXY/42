@@ -6,7 +6,7 @@
 /*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/28 09:16:17 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/11/05 14:59:21 by cbezenco         ###   ########.fr       */
+/*   Updated: 2025/11/07 09:53:46 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,7 +91,6 @@ int	main(int argc, char **argv)
 	int	zero;
 	int	size;
 
-	zero = 0;
 	if (argc > 2)
 	{
 		if (!check_argv(argv, 0) || !check_dup(argv, 0) || !check_int(argv, 0))

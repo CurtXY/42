@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: strieste <strieste@student.42.ch>          +#+  +:+       +#+        */
+/*   By: cbezenco <cbezenco@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/04 16:06:12 by cbezenco          #+#    #+#             */
-/*   Updated: 2025/12/31 10:35:19 by strieste         ###   ########.fr       */
+/*   Updated: 2026/02/03 14:22:33 by cbezenco         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,9 +17,7 @@ int	check_arg(char *arg)
 	int	i;
 
 	i = 0;
-	if (arg[0] == '+')
-		i++;
-	if (arg[0] == '-')
+	if (arg[0] == '+' || arg[0] == '-')
 		i++;
 	while (arg[i])
 	{
@@ -33,20 +31,24 @@ int	check_arg(char *arg)
 void	ft_exit(t_data *data)
 {
 	if (data->cmd_lst->args[1] == NULL)
+	{
+		free_all(data);
 		exit(0);
+	}
 	if (data->cmd_lst->args[2])
 	{
 		ft_putstr_fd("Msh: Too many arguments\n", 2);
-		g_exit_status = 1;
+		exit_status(1, 1);
 		return ;
 	}
 	if (!check_arg(data->cmd_lst->args[1]))
 	{
 		ft_putstr_fd("Msh: Numeric argument required\n", 2);
-		g_exit_status = 2;
-		exit(g_exit_status);
+		exit_status(255, 1);
+		free_all(data);
+		exit(exit_status(0, 0));
 	}
-	g_exit_status = ft_atoi(data->cmd_lst->args[1]);
-	clear_history();
-	exit(g_exit_status);
+	exit_status(ft_atoi(data->cmd_lst->args[1]), 1);
+	free_all(data);
+	exit(exit_status(0, 0));
 }
